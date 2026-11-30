@@ -12,6 +12,7 @@ The initial 2D workbench demonstrates two domain studios:
 
 - **Cosmos Studio** — celestial-body bins, a live orbital system, stellar replacement, planetary worktables, and habitability analysis.
 - **The Forge** — state and transition ingots, typed slots, assembled finite-state machines, and a holodeck for entering and inspecting behavior.
+- **Warehouse Studio** — a playable logistics puzzle: admit trucks, assign docks, unload and sort cargo, fulfill outbound orders, diagnose bad flows, and refit the inherited site. The current [browser fixture](warehouse-studio.html) is deterministic and explicitly not yet backed by the .NET DataWarehouse library; see the [experience design brief](https://github.com/TrentBest/TheSingularityWorkshop.DataWarehouse/blob/development/docs/Experience/Warehouse-Studio-Interactive-Operations-Experience.md) and [implementation issue](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/issues/3).
 
 Explore the [Workshop Pages experience](https://trentbest.github.io/TheSingularityWorkshop.Workshop/) or open its [source prototype](index.html); the [Hermit handling-floor prototype](hermit.html) is also available. The Pages workflow builds on `development` and delegates deployment to the pinned CiAi reusable workflow; first-publication verification is pending.
 
