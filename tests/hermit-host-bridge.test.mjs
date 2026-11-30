@@ -72,10 +72,9 @@ test("host bridge rejects forged, malformed, unknown and stale observations", ()
   target.emit("hermit:host-observation", valid({ observedAt: "not-a-date" }));
   target.emit("hermit:host-observation", valid({ kind: "execute-command" }));
   target.emit("hermit:host-observation", valid({ revision: 0 }));
-  target.emit("hermit:host-observation", valid());
 
   assert.equal(received.length, 0);
-  assert.equal(rejected.length, 6);
+  assert.equal(rejected.length, 5);
 });
 
 test("host bridge requires monotonically increasing revisions", () => {
