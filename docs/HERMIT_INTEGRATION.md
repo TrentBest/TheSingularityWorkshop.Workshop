@@ -108,3 +108,12 @@ Memory retrieval is advisory context. It never grants capability, approval, or p
 - [ ] End-to-end tests proving denial, cancellation, evidence provenance, and baseline preservation.
 
 Until those gates are met, the handling-floor remains an inspectable design prototype. It must not claim a physical task succeeded or that a live device was controlled.
+
+
+## Workshop browser observation seam
+
+**Implemented on `development`:** the handling-floor page now loads `hermit-host-bridge.js`. It accepts the existing `hermit.scene-observation.v1` event shape through `hermit:host-observation`, validates the host marker, event kind, timestamp, strictly increasing revision, and the local entity allowlist (`crate`, `ball`), then forwards only a frozen, projected record to HermitCore. Accepted observations are recorded with host-event provenance and advance the local shell revision, invalidating any earlier proposal or approval. Malformed, stale, and unknown-entity observations are rejected.
+
+The executable Node suite is `tests/hermit-host-bridge.test.mjs`. It covers projection/immutability, source and payload rejection, entity allowlisting, monotonic revisions, disposal, and required host callbacks.
+
+This is deliberately a **browser integration seam, not a trusted host implementation**. Any script running in the page can dispatch a DOM event and claim `source: "host"`; therefore the bridge does not authenticate the sender and cannot authorize an operation. A production host must produce authenticated observations across a trusted boundary, maintain authoritative revision state, and enforce capability policy server-side. The bridge supplies scene context only; it does not call Physics, Gestures, FSM_COS, or any external service. Existing `physics.*` capability names on the handling floor remain illustrative placeholders.
