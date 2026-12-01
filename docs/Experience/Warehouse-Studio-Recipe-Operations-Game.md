@@ -1,0 +1,76 @@
+# Warehouse Studio — Recipe-Driven Operations Game
+
+## Experience direction
+
+Warehouse Studio is a top-down logistics operations and facility-design game. The player inherits an inefficient facility, learns how to operate it, and progressively turns repeated work into recipes: ordered, reusable procedures that control how vehicles and cargo move through the site.
+
+The facility should be navigable as a large scrolling top-down map rather than a static diagram. The map represents the yard, guard shack, queue lanes, docks, transfer connections, receiving, identification, sortation, storage, pick/pack, outbound staging, and expansion parcels. Selecting a vehicle or station opens its operational context.
+
+## Recipes are the core mechanic
+
+A recipe is a named, ordered list of operational steps plus explicit constraints and routing intent.
+
+Initial inbound recipe:
+1. Admit vehicle at gate.
+2. Classify vehicle and manifest.
+3. Assign a compatible dock.
+4. Connect the transfer bridge or unloading equipment.
+5. Secure the vehicle.
+6. Unload cargo.
+7. Sort product according to destination rules.
+8. Put product away in storage.
+9. Release the vehicle.
+
+Recipes should be editable, saved, selectable, and executable against a vehicle. A recipe's constraints must be visible: supported vehicle length, maximum product units, and destination/sort behavior. Invalid or missing required operations should fail closed with an explanation rather than silently producing a successful run.
+
+## Demand escalation and exceptions
+
+The first standard vehicles are 40 feet long and carry up to eight units in the current game fixture. A later 60-foot arrival carries twelve units: an extra 20 feet introduces four more units and breaks a recipe limited to 40 feet / eight units.
+
+This creates a meaningful progression:
+- Run the existing recipe and observe the mismatch.
+- Handle the vehicle as an exception / one-off.
+- Edit or clone a recipe for the longer vehicle and larger manifest.
+- Invest in equipment or physical capacity so the facility can process more volume.
+
+A recipe should not magically adapt to demand it was never designed to handle. Its limits are part of the puzzle.
+
+## Facility investments and business loop
+
+Investments trade current cash for future throughput or capacity:
+- Exterior land: yard lanes, turning room, dock footprint, and expansion space.
+- Interior floor: receiving and storage buffer.
+- Additional sorter: parallel sorting capacity.
+- Conveyor network: faster movement between receiving, sortation, and storage.
+
+The economic loop is deliberately legible: handled product generates revenue; exceptions, rehandling, and bottlenecks consume margin; investments cost cash up front but improve later shifts. Keep the simulation values clearly identified as game parameters, not real-world engineering or financial estimates.
+
+## Current browser prototype boundary
+
+The current interactive page implements:
+- A scrollable top-down site map.
+- Selectable inbound vehicles and a scripted demand wave.
+- A recipe library with editable ordered steps and constraints.
+- Recipe execution and explicit mismatch exceptions.
+- A 60-foot / 12-unit escalation vehicle.
+- Investments in exterior land, interior floor, sorting equipment, and conveyors.
+- Simplified shift economics and replay of the same demand.
+
+The page remains a browser game simulation. The separate C# adapter is compiled and exercised against the actual DataWarehouse project in Pages CI, but the browser simulation does not yet consume live .NET records. Do not describe the browser game as DataWarehouse-backed until that runtime connection exists.
+
+## Next engineering slices
+
+1. Replace the browser fixture's single-step state mutation with a deterministic recipe execution engine and explicit per-step outcomes.
+2. Add recipe versioning, cloning, conditions, exception branches, and vehicle/load compatibility rules.
+3. Model docks, transfer bridges, sorters, storage zones, and equipment as domain records in the .NET adapter.
+4. Add scenario definitions so the same arrival wave can be replayed against different recipes and facility layouts.
+5. Measure throughput, queue time, utilization, exception rate, and profit with reproducible tests.
+6. Connect the browser view to a real service only after the domain model and API contract are proven.
+
+## Design guardrails
+
+- The player designs the process; the system reveals the consequences.
+- Automation creates leverage but does not erase novel problems.
+- Physical layout and recipe logic are coupled: a valid recipe can still be blocked by insufficient dock, conveyor, sorter, or storage capacity.
+- Distinguish deterministic browser simulation from real .NET storage integration.
+- No autonomous release, publication, or unrelated deployment is implied by this experience work.
