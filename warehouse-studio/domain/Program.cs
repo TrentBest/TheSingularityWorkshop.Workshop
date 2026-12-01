@@ -137,6 +137,8 @@ internal static class Program
         Require(reusedVehicle.Generation != firstVehicle.Generation, "slot reuse advances the generation");
         Require(!store.IsCurrent(firstVehicle) && store.IsCurrent(reusedVehicle), "old incarnation remains invalid after reuse");
 
+        store.EnsureCapacity(2);
+        Require(store.Capacity == 2, "capacity grows before admitting a second live domain record");
         var dock = store.Create("dock:01", kind: 2, state: 1);
         store.EnsureCapacity(16);
         Require(store.Capacity == 16, "capacity grows to the requested size");
