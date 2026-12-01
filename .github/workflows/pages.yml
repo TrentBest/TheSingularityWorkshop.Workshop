@@ -65,6 +65,40 @@ jobs:
           console.log('Verified local references across ' + pages.length + ' HTML pages.');
           NODE
 
+      - name: Check out DataWarehouse source dependency
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # pinned commit SHA
+        with:
+          repository: TrentBest/TheSingularityWorkshop.DataWarehouse
+          ref: development
+          path: _dependencies/DataWarehouse
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and exercise the real Warehouse Studio domain adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/warehouse-studio-domain.csproj" <<EOF
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Exe</OutputType>
+              <TargetFramework>net10.0</TargetFramework>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <Nullable>enable</Nullable>
+              <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+              <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+            </PropertyGroup>
+            <ItemGroup>
+              <Compile Include="$GITHUB_WORKSPACE/warehouse-studio/domain/Program.cs" />
+              <ProjectReference Include="$GITHUB_WORKSPACE/_dependencies/DataWarehouse/src/TheSingularityWorkshop.DataWarehouse/TheSingularityWorkshop.DataWarehouse.csproj" />
+            </ItemGroup>
+          </Project>
+          EOF
+          dotnet run --project "$RUNNER_TEMP/warehouse-studio-domain.csproj" --configuration Release
+
       - name: Assemble the static Workshop site
         shell: bash
         run: |
