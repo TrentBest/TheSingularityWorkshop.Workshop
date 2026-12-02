@@ -92,7 +92,7 @@ The browser editor also persists the recipe library in the current browser using
 
 ## Player-built starter warehouse
 
-The next playable slice introduces a true tile editor rather than treating the facility as a fixed illustration. The starter interior is a 3×3 grid; each tile holds at most one piece. The initial layout contains one inbound dock, one small package sorter, one destination bin, one outbound van lane, and one worker.
+The next playable slice introduces a true tile editor rather than treating the facility as a fixed illustration. The starter interior is a 3×3 grid; each tile holds at most one piece. The initial layout contains one inbound dock, one small package sorter, three destination bins (North, Central, South), one outbound van lane, and one worker.
 
 Build-mode interactions:
 - Choose a piece from the starter palette and click an empty tile to place it.
