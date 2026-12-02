@@ -74,3 +74,15 @@ The page remains a browser game simulation. The separate C# adapter is compiled 
 - Physical layout and recipe logic are coupled: a valid recipe can still be blocked by insufficient dock, conveyor, sorter, or storage capacity.
 - Distinguish deterministic browser simulation from real .NET storage integration.
 - No autonomous release, publication, or unrelated deployment is implied by this experience work.
+
+
+## Recipe authoring controls
+
+The editor supports both updating the selected recipe and saving a new recipe variant. This makes it possible to preserve a standard procedure while creating a one-off recipe for an unusual arrival.
+
+Dock routing is a recipe-level rule:
+- **Length rule:** vehicles over 40 feet go to Dock 03; standard vehicles are balanced across Docks 01 and 02.
+- **Balanced rule:** distribute across all compatible docks.
+- **Fixed dock:** explicitly route to Dock 01, 02, or 03.
+
+Execution rejects missing required operations, duplicate operations, and out-of-order procedures. An unsaved recipe cannot be executed. These are deliberately strict constraints: the player must define a valid process rather than receiving a hidden automatic correction.
