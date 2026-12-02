@@ -104,3 +104,16 @@ Build-mode interactions:
 - The floor layout is stored in versioned browser-local storage and restored on reload. Resetting the demand wave does not erase the player's floor layout.
 
 This is the first editor foundation, not yet the complete progression system. The next layers are explicit worker pathfinding and task assignment, package movement through the first sorter into destination bins, van-load consolidation as the second unlockable machine, challenge-based piece unlocks, and larger floor footprints. Medium packages and truck-scale logistics should arrive only after the small-package loop is playable and measurable.
+
+
+## Place in the Workshop story
+
+**Proposed page narrative: “From one dock to a network of worlds.”** Warehouse Studio is the Workshop's hands-on demonstration of the material systems that let a distributed civilization function. It starts at human scale: an operator inherits a constrained facility and learns to make inbound goods, classification, sortation, storage, labor, routing, and outbound delivery work together. Challenges and investments gradually expand the operation from a tiny warehouse into a larger logistics network.
+
+The central lesson is that process and physical reality must agree. A recipe can describe the work, but the layout determines whether it can happen: equipment consumes floor space and needs service clearance, workers need viable routes, and every flow is constrained by capacity. The player learns to improve the system by observing bottlenecks and changing both procedures and the facility.
+
+This provides a natural later connection to trade, frontier supply, settlement, and interstellar infrastructure in the wider setting. It does **not** yet assign Warehouse Studio to a particular canonical world, faction, era, institution, or campaign event. That fictional framing remains a proposal until StoryBuilder accepts and records it.
+
+StoryBuilder coordination is tracked in [StoryBuilder issue #23](https://github.com/TrentBest/StoryBuilder/issues/23). The requested coordination keeps two linked records distinct: the factual build record (implemented mechanics, plans, dependencies, and verification) and the fictional narrative/canon record (proposed in-world context and any later accepted continuity). Page copy must continue to distinguish working browser gameplay from planned features and from the separate .NET DataWarehouse adapter; the browser prototype is not live DataWarehouse-backed.
+
+The Workshop page should serve as the playable proof and implementation gallery. StoryBuilder should provide the cross-Experience narrative/continuity record and shared presentation conventions, with reciprocal links added when that record is established.
