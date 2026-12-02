@@ -88,3 +88,19 @@ Dock routing is a recipe-level rule:
 Execution rejects missing required operations, duplicate operations, and out-of-order procedures. An unsaved recipe cannot be executed. These are deliberately strict constraints: the player must define a valid process rather than receiving a hidden automatic correction.
 
 The browser editor also persists the recipe library in the current browser using a versioned local-storage envelope. Saved entries are revalidated on restore (identity, name length, vehicle/unit bounds, destination, dock policy, known unique operations, and library size); malformed or unsupported data falls back to the default recipes. Recipe names are HTML-escaped when rendered. This persistence is browser-local only: it is not shared across devices, synchronized to a server, or stored in DataWarehouse.
+
+
+## Player-built starter warehouse
+
+The next playable slice introduces a true tile editor rather than treating the facility as a fixed illustration. The starter interior is a 3×3 grid; each tile holds at most one piece. The initial layout contains one inbound dock, one small package sorter, one destination bin, one outbound van lane, and one worker.
+
+Build-mode interactions:
+- Choose a piece from the starter palette and click an empty tile to place it.
+- Select an installed piece, then click an empty tile to move it.
+- Rotate a selected piece in 90-degree increments.
+- Remove a selected piece.
+- Green adjacent tiles visualize employee/service clearance for equipment.
+- Placement and movement are rejected when a required equipment clearance would be eliminated or a tile is occupied.
+- The floor layout is stored in versioned browser-local storage and restored on reload. Resetting the demand wave does not erase the player's floor layout.
+
+This is the first editor foundation, not yet the complete progression system. The next layers are explicit worker pathfinding and task assignment, package movement through the first sorter into destination bins, van-load consolidation as the second unlockable machine, challenge-based piece unlocks, and larger floor footprints. Medium packages and truck-scale logistics should arrive only after the small-package loop is playable and measurable.
