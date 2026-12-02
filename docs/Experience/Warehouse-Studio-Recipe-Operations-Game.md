@@ -86,3 +86,5 @@ Dock routing is a recipe-level rule:
 - **Fixed dock:** explicitly route to Dock 01, 02, or 03.
 
 Execution rejects missing required operations, duplicate operations, and out-of-order procedures. An unsaved recipe cannot be executed. These are deliberately strict constraints: the player must define a valid process rather than receiving a hidden automatic correction.
+
+The browser editor also persists the recipe library in the current browser using a versioned local-storage envelope. Saved entries are revalidated on restore (identity, name length, vehicle/unit bounds, destination, dock policy, known unique operations, and library size); malformed or unsupported data falls back to the default recipes. Recipe names are HTML-escaped when rendered. This persistence is browser-local only: it is not shared across devices, synchronized to a server, or stored in DataWarehouse.
