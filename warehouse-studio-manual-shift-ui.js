@@ -33,7 +33,7 @@ function render() {
     ? remaining.map(p => '<div class="manual-pallet"><b>' + p.id + '</b> · 3 packages<br><button data-unload="' + p.id + '">Carry pallet to receiving · 4m</button></div>').join("")
     : '<div class="manual-pallet">Truck empty · manifest unloaded</div>';
   byId("manualReceiving").innerHTML = shift.pallets.filter(p => p.state !== "on-truck").map(p =>
-    '<div class="manual-pallet"><b>' + p.id + '</b> · receiving' + p.packages.map(packageCard).join("") + '</div>'
+    '<div class="manual-pallet"><b>' + p.id + '</b> · receiving' + p.packages.filter(pkg => pkg.state !== "mis-sorted").map(packageCard).join("") + '</div>'
   ).join("") || '<small class="muted">No pallets received yet.</small>';
   byId("manualSorting").innerHTML = allPackages().filter(p => p.state === "mis-sorted").map(packageCard).join("") ||
     '<small class="muted">Mis-sorts requiring rehandling appear here.</small>';
