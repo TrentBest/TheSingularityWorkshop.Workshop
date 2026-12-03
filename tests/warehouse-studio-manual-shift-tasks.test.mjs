@@ -64,3 +64,28 @@ test("time-stepped and synchronous execution produce the same deterministic shif
   assert.deepEqual(stepped.worker.cell, sync.worker.cell);
   assert.equal(stepped.worker.location, sync.worker.location);
 });
+
+test("worker visibly carries the reserved pallet while walking and releases it on arrival", () => {
+  const shift = createManualShift();
+  beginManualTask(shift, "unload");
+  assert.deepEqual(shift.worker.carrying, { kind: "pallet", id: "PAL-01" });
+  assert.equal(shift.pallets[0].state, "on-truck");
+  advanceWorkerStep(shift);
+  assert.deepEqual(shift.worker.carrying, { kind: "pallet", id: "PAL-01" });
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(shift.worker.carrying, null);
+  assert.equal(shift.pallets[0].state, "receiving");
+});
+
+test("worker carries an identified package during hand sorting without prematurely changing package state", () => {
+  const shift = createManualShift();
+  unloadNextPallet(shift);
+  unloadNextPallet(shift);
+  const pkg = shift.pallets[0].packages[0];
+  beginManualTask(shift, "sort", { packageId: pkg.id, destination: pkg.destination });
+  assert.deepEqual(shift.worker.carrying, { kind: "package", id: pkg.id });
+  assert.equal(pkg.state, "on-pallet");
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(shift.worker.carrying, null);
+  assert.equal(pkg.state, "sorted");
+});
