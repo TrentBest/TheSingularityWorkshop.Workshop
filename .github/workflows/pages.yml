@@ -42,6 +42,7 @@ jobs:
           node --check diegetic-composition.js
           node --check hermit-core.js
           node --check warehouse-studio-manual-shift.js
+          node --check warehouse-studio-manual-shift-tasks.js
           node --check warehouse-studio-pathfinding.js
           node --check warehouse-studio-manual-shift-ui.js
           node --input-type=module <<'NODE'
