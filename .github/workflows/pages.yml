@@ -41,6 +41,8 @@ jobs:
           grep -F 'TheSingularityWorkshop.png' index.html
           node --check diegetic-composition.js
           node --check hermit-core.js
+          node --check warehouse-studio-manual-shift.js
+          node --check warehouse-studio-manual-shift-ui.js
           node --input-type=module <<'NODE'
           import { readFileSync, writeFileSync, rmSync } from 'node:fs';
           import { tmpdir } from 'node:os';
