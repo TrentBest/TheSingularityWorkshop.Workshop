@@ -1,7 +1,9 @@
-import { createManualShift, unloadNextPallet, handSortPackage, correctMisSort, stageOutboundPackage, getShiftSummary } from "./warehouse-studio-manual-shift.js";
+import { createManualShift, createFacilityFromBuildLayout, unloadNextPallet, handSortPackage, correctMisSort, stageOutboundPackage, getShiftSummary } from "./warehouse-studio-manual-shift.js";
 
 const byId = id => document.getElementById(id);
-let shift = createManualShift(0);
+const currentFacility = () => createFacilityFromBuildLayout(window.getWarehouseStudioBuildLayout?.() ?? []);
+let shift = createManualShift(0, currentFacility());
+let layoutChangedDuringShift = false;
 const destinations = ["NORTH", "CENTRAL", "SOUTH"];
 const allPackages = () => shift.pallets.flatMap(pallet => pallet.packages);
 const escapeText = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -19,6 +21,21 @@ function packageCard(pkg) {
         ? '<button data-stage="' + pkg.id + '">Carry outbound · 1m</button>'
         : '<span class="tag good">STAGED</span>';
   return '<div class="manual-package"><span><b>' + escapeText(pkg.id) + '</b><br><small>Expected ' + pkg.destination + ' · ' + pkg.state.toUpperCase() + '</small></span>' + controls + '</div>';
+}
+function renderRouteGrid() {
+  const root = byId("manualRouteGrid");
+  if (!root) return;
+  const blocked = new Set(shift.facility.blocked.map(cell => cell.x + "," + cell.y));
+  const route = new Set(shift.worker.lastRoute.map(cell => cell.x + "," + cell.y));
+  const zones = new Map(Object.entries(shift.facility.zones).map(([name, cell]) => [cell.x + "," + cell.y, name]));
+  root.innerHTML = Array.from({ length: shift.facility.width * shift.facility.height }, (_, index) => {
+    const x = index % shift.facility.width, y = Math.floor(index / shift.facility.width);
+    const key = x + "," + y, isWorker = shift.worker.cell.x === x && shift.worker.cell.y === y;
+    const isBlocked = blocked.has(key), isRoute = route.has(key), zone = zones.get(key);
+    const kind = isWorker ? "worker" : isBlocked ? "blocked" : isRoute ? "route" : zone ? "zone" : "walkable";
+    const symbol = isWorker ? "♟" : isBlocked ? "▦" : isRoute ? "·" : zone ? zone[0].toUpperCase() : "";
+    return '<span class="route-cell ' + kind + '" title="Tile (' + x + ',' + y + ')' + (zone ? ' · ' + zone : '') + (isBlocked ? ' · equipment / wall' : '') + '">' + symbol + '</span>';
+  }).join("");
 }
 function render() {
   const summary = getShiftSummary(shift);
@@ -48,7 +65,8 @@ function render() {
   if (!workerToken) { workerToken = document.createElement("div"); workerToken.id = "manualWorkerToken"; workerToken.className = "manual-worker"; }
   workerToken.textContent = "♟ Employee WORKER-01 · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · " + shift.worker.task;
   activeZone.insertBefore(workerToken, activeZone.children[1] || null);
-  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · currently at " + location.replaceAll("-", " ") + " · grid tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · last route: " + shift.worker.lastRoute.length + " tiles · task: " + shift.worker.task;
+  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · " + location.replaceAll("-", " ") + " · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · route " + shift.worker.lastRoute.length + " cells · " + shift.facility.blocked.length + " equipment/wall obstacles" + (layoutChangedDuringShift ? " · FLOOR CHANGED — restart shift to apply" : "") + " · task: " + shift.worker.task;
+  renderRouteGrid();
   byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
   byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => act(() => unloadNextPallet(shift))));
   byId("manualReceiving").querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
@@ -58,5 +76,6 @@ function render() {
   byId("manualSorting").querySelectorAll("[data-correct]").forEach(button => button.addEventListener("click", () => act(() => correctMisSort(shift, button.dataset.correct))));
   byId("manualReceiving").querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => act(() => stageOutboundPackage(shift, button.dataset.stage))));
 }
-byId("manualReset").addEventListener("click", () => { shift = createManualShift(0); render(); });
+byId("manualReset").addEventListener("click", () => { shift = createManualShift(0, currentFacility()); layoutChangedDuringShift = false; render(); });
+window.addEventListener("warehouse-floor-layout-changed", () => { layoutChangedDuringShift = true; render(); });
 render();
