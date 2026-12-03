@@ -1,16 +1,38 @@
-import { createManualShift, createFacilityFromBuildLayout, unloadNextPallet, handSortPackage, correctMisSort, stageOutboundPackage, getShiftSummary } from "./warehouse-studio-manual-shift.js";
+import { createManualShift, createFacilityFromBuildLayout, getShiftSummary } from "./warehouse-studio-manual-shift.js";
+import { beginManualTask, advanceWorkerStep, isManualTaskInProgress } from "./warehouse-studio-manual-shift-tasks.js";
 
 const byId = id => document.getElementById(id);
 const currentFacility = () => createFacilityFromBuildLayout(window.getWarehouseStudioBuildLayout?.() ?? []);
 let shift = createManualShift(0, currentFacility());
 let layoutChangedDuringShift = false;
+let movementTimer = null;
 const destinations = ["NORTH", "CENTRAL", "SOUTH"];
 const allPackages = () => shift.pallets.flatMap(pallet => pallet.packages);
 const escapeText = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function act(action) {
-  try { action(); }
-  catch (error) { shift.events.push("Blocked: " + error.message); }
-  render();
+function runTask(type, args = {}) {
+  if (isManualTaskInProgress(shift)) return;
+  try {
+    beginManualTask(shift, type, args);
+    render();
+    movementTimer = window.setInterval(() => {
+      try {
+        const step = advanceWorkerStep(shift);
+        render();
+        if (step.complete || !step.advanced) {
+          window.clearInterval(movementTimer);
+          movementTimer = null;
+        }
+      } catch (error) {
+        window.clearInterval(movementTimer);
+        movementTimer = null;
+        shift.events.push("Blocked: " + error.message);
+        render();
+      }
+    }, 220);
+  } catch (error) {
+    shift.events.push("Blocked: " + error.message);
+    render();
+  }
 }
 function packageCard(pkg) {
   const controls = pkg.state === "on-pallet"
@@ -67,15 +89,22 @@ function render() {
   activeZone.insertBefore(workerToken, activeZone.children[1] || null);
   byId("manualWorkerStatus").textContent = "Employee WORKER-01 · " + location.replaceAll("-", " ") + " · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · route " + shift.worker.lastRoute.length + " cells · " + shift.facility.blocked.length + " equipment/wall obstacles" + (layoutChangedDuringShift ? " · FLOOR CHANGED — restart shift to apply" : "") + " · task: " + shift.worker.task;
   renderRouteGrid();
+  byId("manualFloor").querySelectorAll("button, select").forEach(control => { control.disabled = isManualTaskInProgress(shift); });
   byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
-  byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => act(() => unloadNextPallet(shift))));
+  byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => runTask("unload")));
   byId("manualReceiving").querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
     const id = button.dataset.sort, destination = byId("manualReceiving").querySelector('[data-destination="' + id + '"]').value;
-    act(() => handSortPackage(shift, id, destination));
+    runTask("sort", { packageId: id, destination });
   }));
-  byId("manualSorting").querySelectorAll("[data-correct]").forEach(button => button.addEventListener("click", () => act(() => correctMisSort(shift, button.dataset.correct))));
-  byId("manualReceiving").querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => act(() => stageOutboundPackage(shift, button.dataset.stage))));
+  byId("manualSorting").querySelectorAll("[data-correct]").forEach(button => button.addEventListener("click", () => runTask("correct", { packageId: button.dataset.correct })));
+  byId("manualReceiving").querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => runTask("stage", { packageId: button.dataset.stage })));
 }
-byId("manualReset").addEventListener("click", () => { shift = createManualShift(0, currentFacility()); layoutChangedDuringShift = false; render(); });
+byId("manualReset").addEventListener("click", () => {
+  if (movementTimer !== null) window.clearInterval(movementTimer);
+  movementTimer = null;
+  shift = createManualShift(0, currentFacility());
+  layoutChangedDuringShift = false;
+  render();
+});
 window.addEventListener("warehouse-floor-layout-changed", () => { layoutChangedDuringShift = true; render(); });
 render();
