@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createManualShift,
+  createFacilityFromBuildLayout,
   unloadNextPallet,
   handSortPackage,
   correctMisSort,
@@ -80,4 +81,28 @@ test("unknown identities and invalid destinations fail closed", () => {
   unloadNextPallet(shift);
   assert.throws(() => handSortPackage(shift, "PKG-999", "NORTH"), /Unknown package/);
   assert.throws(() => handSortPackage(shift, "PKG-001", "WEST"), /Unknown destination/);
+});
+
+test("editable floor equipment becomes route obstacles while worker and van tiles stay walkable", () => {
+  const facility = createFacilityFromBuildLayout([
+    { id: "dock", type: "dock", x: 0, y: 1 },
+    { id: "sorter", type: "sorter", x: 1, y: 1 },
+    { id: "bin", type: "bin", x: 2, y: 1 },
+    { id: "wall", type: "wall", x: 0, y: 0 },
+    { id: "van", type: "van", x: 0, y: 2 },
+    { id: "worker", type: "worker", x: 1, y: 2 }
+  ]);
+  assert.deepEqual(facility.blocked, [
+    { x: 2, y: 2 }, { x: 5, y: 2 }, { x: 8, y: 2 }, { x: 2, y: 1 }
+  ]);
+  const shift = createManualShift(0, facility);
+  assert.throws(() => unloadNextPallet(shift), /No walkable route.*task blocked/);
+  assert.equal(shift.pallets[0].state, "on-truck");
+  assert.deepEqual(shift.worker.cell, { x: 1, y: 2 });
+  assert.equal(shift.elapsedMinutes, 0);
+});
+
+test("invalid editable floor pieces fail closed during grid translation", () => {
+  assert.throws(() => createFacilityFromBuildLayout([{ type: "sorter", x: 3, y: 1 }]), /inside the 3x3 floor/);
+  assert.throws(() => createFacilityFromBuildLayout([{ type: "teleporter", x: 1, y: 1 }]), /unsupported piece type/);
 });
