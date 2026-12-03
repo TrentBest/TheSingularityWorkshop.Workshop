@@ -17,11 +17,13 @@ test("manifest and package identities are deterministic for a seed", () => {
   assert.equal(a.pallets.flatMap(p => p.packages).length, 6);
 });
 
-test("the worker unloads individual pallets before sorting is permitted", () => {
+test("the worker walks to receiving and unloads individual pallets before sorting", () => {
   const shift = createManualShift();
   assert.throws(() => handSortPackage(shift, "PKG-001", "NORTH"), /until every pallet is unloaded/);
   assert.equal(unloadNextPallet(shift), "PAL-01");
   assert.equal(getShiftSummary(shift).palletsRemainingOnTruck, 1);
+  assert.deepEqual(shift.worker.cell, { x: 4, y: 2 });
+  assert.equal(shift.worker.lastRoute.length, 4);
   assert.throws(() => handSortPackage(shift, "PKG-001", "NORTH"), /until every pallet is unloaded/);
   assert.equal(unloadNextPallet(shift), "PAL-02");
   assert.equal(shift.phase, "sorting");
@@ -43,7 +45,7 @@ test("mis-sorts remain visible and require a separate correction task", () => {
   assert.equal(pkg.state, "staged");
 });
 
-test("a complete shift stages every package and accounts for visible labor time", () => {
+test("a complete shift includes deterministic walking and labor time", () => {
   const shift = createManualShift(3);
   unloadNextPallet(shift);
   unloadNextPallet(shift);
@@ -58,8 +60,18 @@ test("a complete shift stages every package and accounts for visible labor time"
   assert.equal(summary.phase, "complete");
   assert.equal(summary.packagesStaged, 6);
   assert.equal(summary.outboundCount, 6);
-  assert.equal(summary.elapsedMinutes, 20);
+  assert.equal(summary.elapsedMinutes, 59);
   assert.equal(summary.cash, 30);
+});
+
+test("an equipment-blocked aisle prevents a task without moving the worker or cargo", () => {
+  const shift = createManualShift(0, {
+    blocked: [0, 1, 2, 3, 4].map(y => ({ x: 2, y }))
+  });
+  assert.throws(() => unloadNextPallet(shift), /No walkable route.*task blocked/);
+  assert.equal(shift.pallets[0].state, "on-truck");
+  assert.deepEqual(shift.worker.cell, { x: 1, y: 2 });
+  assert.equal(shift.elapsedMinutes, 0);
 });
 
 test("unknown identities and invalid destinations fail closed", () => {
