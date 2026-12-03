@@ -28,6 +28,15 @@ export function beginManualTask(shift, type, args = {}) {
   if (shift.pendingTask) throw new Error("The employee is already performing a task.");
   const command = COMMANDS[type];
   if (!command) throw new Error("Unknown manual task.");
+  const payload = type === "unload"
+    ? (() => {
+        const pallet = shift.pallets.find(item => item.state === "on-truck");
+        return pallet ? { kind: "pallet", id: pallet.id } : null;
+      })()
+    : type === "sort" || type === "correct" || type === "stage"
+      ? { kind: "package", id: args.packageId }
+      : null;
+  if (!payload) throw new Error("The task has no available cargo to carry.");
   const preview = copy(shift);
   delete preview.pendingTask;
   command(preview, args);
@@ -43,7 +52,8 @@ export function beginManualTask(shift, type, args = {}) {
     ? "walking to " + shift.pendingTask.destination
     : "working at " + shift.pendingTask.destination;
   shift.worker.lastRoute = route.map(cell => ({ ...cell }));
-  return { type, destination: shift.pendingTask.destination, steps: route.length - 1 };
+  shift.worker.carrying = { ...payload };
+  return { type, destination: shift.pendingTask.destination, steps: route.length - 1, payload: { ...payload } };
 }
 
 /** Advance exactly one simulated minute: one walking tile, or task completion. */
@@ -68,6 +78,7 @@ export function advanceWorkerStep(shift) {
   delete shift.pendingTask;
   const result = command(shift, pending.args);
   shift.worker.lastRoute = plannedRoute;
+  shift.worker.carrying = null;
   return { advanced: true, complete: true, stage: "task", result };
 }
 
