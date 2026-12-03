@@ -1,0 +1,57 @@
+import { createManualShift, unloadNextPallet, handSortPackage, correctMisSort, stageOutboundPackage, getShiftSummary } from "./warehouse-studio-manual-shift.js";
+
+const byId = id => document.getElementById(id);
+let shift = createManualShift(0);
+const destinations = ["NORTH", "CENTRAL", "SOUTH"];
+const allPackages = () => shift.pallets.flatMap(pallet => pallet.packages);
+const escapeText = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function act(action) {
+  try { action(); }
+  catch (error) { shift.events.push("Blocked: " + error.message); }
+  render();
+}
+function packageCard(pkg) {
+  const controls = pkg.state === "on-pallet"
+    ? '<label><small>Send to </small><select data-destination="' + pkg.id + '">' + destinations.map(d => '<option value="' + d + '"' + (d === pkg.destination ? " selected" : "") + '>' + d + '</option>').join("") + '</select></label><button data-sort="' + pkg.id + '">Hand sort · 1m</button>'
+    : pkg.state === "mis-sorted"
+      ? '<button class="warn" data-correct="' + pkg.id + '">Retrieve & correct · 2m</button>'
+      : ["sorted","corrected"].includes(pkg.state)
+        ? '<button data-stage="' + pkg.id + '">Carry outbound · 1m</button>'
+        : '<span class="tag good">STAGED</span>';
+  return '<div class="manual-package"><span><b>' + escapeText(pkg.id) + '</b><br><small>Expected ' + pkg.destination + ' · ' + pkg.state.toUpperCase() + '</small></span>' + controls + '</div>';
+}
+function render() {
+  const summary = getShiftSummary(shift);
+  byId("manualPhase").textContent = summary.phase.toUpperCase();
+  byId("manualTime").textContent = summary.elapsedMinutes + " min";
+  byId("manualCash").textContent = "$" + summary.cash;
+  byId("manualPallets").textContent = summary.palletsRemainingOnTruck;
+  byId("manualStaged").textContent = summary.packagesStaged + " / 6";
+  byId("manualErrors").textContent = summary.misSortsAwaitingCorrection;
+  const remaining = shift.pallets.filter(p => p.state === "on-truck");
+  byId("manualTruck").innerHTML = remaining.length
+    ? remaining.map(p => '<div class="manual-pallet"><b>' + p.id + '</b> · 3 packages<br><button data-unload="' + p.id + '">Carry pallet to receiving · 4m</button></div>').join("")
+    : '<div class="manual-pallet">Truck empty · manifest unloaded</div>';
+  byId("manualReceiving").innerHTML = shift.pallets.filter(p => p.state !== "on-truck").map(p =>
+    '<div class="manual-pallet"><b>' + p.id + '</b> · receiving' + p.packages.map(packageCard).join("") + '</div>'
+  ).join("") || '<small class="muted">No pallets received yet.</small>';
+  byId("manualSorting").innerHTML = allPackages().filter(p => p.state === "mis-sorted").map(packageCard).join("") ||
+    '<small class="muted">Mis-sorts requiring rehandling appear here.</small>';
+  byId("manualOutbound").innerHTML = allPackages().filter(p => p.state === "staged").map(p =>
+    '<div class="manual-package"><b>' + p.id + '</b><span class="tag good">READY</span></div>'
+  ).join("") || '<small class="muted">No packages staged.</small>';
+  ["manualTruckZone","manualReceivingZone","manualSortZone","manualOutboundZone"].forEach(id => byId(id).classList.remove("active"));
+  const location = shift.worker.location;
+  byId(location === "truck-side" ? "manualTruckZone" : location === "receiving" ? "manualReceivingZone" : location === "sorting-table" ? "manualSortZone" : "manualOutboundZone").classList.add("active");
+  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · currently at " + location.replaceAll("-", " ") + " · task: " + shift.worker.task;
+  byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
+  byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => act(() => unloadNextPallet(shift))));
+  byId("manualReceiving").querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
+    const id = button.dataset.sort, destination = byId("manualReceiving").querySelector('[data-destination="' + id + '"]').value;
+    act(() => handSortPackage(shift, id, destination));
+  }));
+  byId("manualSorting").querySelectorAll("[data-correct]").forEach(button => button.addEventListener("click", () => act(() => correctMisSort(shift, button.dataset.correct))));
+  byId("manualReceiving").querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => act(() => stageOutboundPackage(shift, button.dataset.stage))));
+}
+byId("manualReset").addEventListener("click", () => { shift = createManualShift(0); render(); });
+render();
