@@ -42,7 +42,12 @@ function render() {
   ).join("") || '<small class="muted">No packages staged.</small>';
   ["manualTruckZone","manualReceivingZone","manualSortZone","manualOutboundZone"].forEach(id => byId(id).classList.remove("active"));
   const location = shift.worker.location;
-  byId(location === "truck-side" ? "manualTruckZone" : location === "receiving" ? "manualReceivingZone" : location === "sorting-table" ? "manualSortZone" : "manualOutboundZone").classList.add("active");
+  const activeZone = byId(location === "truck-side" ? "manualTruckZone" : location === "receiving" ? "manualReceivingZone" : location === "sorting-table" ? "manualSortZone" : "manualOutboundZone");
+  activeZone.classList.add("active");
+  let workerToken = byId("manualWorkerToken");
+  if (!workerToken) { workerToken = document.createElement("div"); workerToken.id = "manualWorkerToken"; workerToken.className = "manual-worker"; }
+  workerToken.textContent = "♟ Employee WORKER-01 · " + shift.worker.task;
+  activeZone.insertBefore(workerToken, activeZone.children[1] || null);
   byId("manualWorkerStatus").textContent = "Employee WORKER-01 · currently at " + location.replaceAll("-", " ") + " · task: " + shift.worker.task;
   byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
   byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => act(() => unloadNextPallet(shift))));
