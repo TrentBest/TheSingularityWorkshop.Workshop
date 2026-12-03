@@ -42,6 +42,32 @@ function makeManifest(seed) {
   return pallets;
 }
 
+/**
+ * Translate the editable 3x3 build board into the worker's walkable grid.
+ * Equipment and walls occupy cells; the worker and marked van lane remain
+ * traversable. Each build tile maps to a deterministic cell in the 12x5 grid.
+ */
+export function createFacilityFromBuildLayout(pieces) {
+  assert(Array.isArray(pieces), "Build layout must be an array.");
+  const blocked = [];
+  const seen = new Set();
+  const solidTypes = new Set(["dock", "sorter", "bin", "wall"]);
+  for (const piece of pieces) {
+    assert(piece && Number.isInteger(piece.x) && piece.x >= 0 && piece.x < 3 &&
+      Number.isInteger(piece.y) && piece.y >= 0 && piece.y < 3,
+    "Build pieces need integer coordinates inside the 3x3 floor.");
+    assert(["dock", "sorter", "bin", "van", "worker", "wall"].includes(piece.type),
+      "Build layout contains an unsupported piece type.");
+    if (!solidTypes.has(piece.type)) continue;
+    const cell = { x: 2 + piece.x * 3, y: 1 + piece.y };
+    const key = `${cell.x},${cell.y}`;
+    assert(!seen.has(key), "Build layout maps multiple obstacles to one route cell.");
+    seen.add(key);
+    blocked.push(cell);
+  }
+  return { ...DEFAULT_FACILITY, zones: { ...DEFAULT_FACILITY.zones }, blocked };
+}
+
 function cloneFacility(overrides = {}) {
   const width = overrides.width ?? DEFAULT_FACILITY.width;
   const height = overrides.height ?? DEFAULT_FACILITY.height;
