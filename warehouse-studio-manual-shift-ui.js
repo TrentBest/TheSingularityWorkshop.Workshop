@@ -46,9 +46,9 @@ function render() {
   activeZone.classList.add("active");
   let workerToken = byId("manualWorkerToken");
   if (!workerToken) { workerToken = document.createElement("div"); workerToken.id = "manualWorkerToken"; workerToken.className = "manual-worker"; }
-  workerToken.textContent = "♟ Employee WORKER-01 · " + shift.worker.task;
+  workerToken.textContent = "♟ Employee WORKER-01 · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · " + shift.worker.task;
   activeZone.insertBefore(workerToken, activeZone.children[1] || null);
-  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · currently at " + location.replaceAll("-", " ") + " · task: " + shift.worker.task;
+  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · currently at " + location.replaceAll("-", " ") + " · grid tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · last route: " + shift.worker.lastRoute.length + " tiles · task: " + shift.worker.task;
   byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
   byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => act(() => unloadNextPallet(shift))));
   byId("manualReceiving").querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
