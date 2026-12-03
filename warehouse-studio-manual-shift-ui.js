@@ -55,8 +55,9 @@ function renderRouteGrid() {
     const key = x + "," + y, isWorker = shift.worker.cell.x === x && shift.worker.cell.y === y;
     const isBlocked = blocked.has(key), isRoute = route.has(key), zone = zones.get(key);
     const kind = isWorker ? "worker" : isBlocked ? "blocked" : isRoute ? "route" : zone ? "zone" : "walkable";
-    const symbol = isWorker ? "♟" : isBlocked ? "▦" : isRoute ? "·" : zone ? zone[0].toUpperCase() : "";
-    return '<span class="route-cell ' + kind + '" title="Tile (' + x + ',' + y + ')' + (zone ? ' · ' + zone : '') + (isBlocked ? ' · equipment / wall' : '') + '">' + symbol + '</span>';
+    const symbol = isWorker ? (shift.worker.carrying ? "♟📦" : "♟") : isBlocked ? "▦" : isRoute ? "·" : zone ? zone[0].toUpperCase() : "";
+    const carrying = isWorker && shift.worker.carrying ? " · carrying " + shift.worker.carrying.kind + " " + shift.worker.carrying.id : "";
+    return '<span class="route-cell ' + kind + '" title="Tile (' + x + ',' + y + ')' + (zone ? ' · ' + zone : '') + (isBlocked ? ' · equipment / wall' : '') + carrying + '">' + symbol + '</span>';
   }).join("");
 }
 function render() {
@@ -67,12 +68,13 @@ function render() {
   byId("manualPallets").textContent = summary.palletsRemainingOnTruck;
   byId("manualStaged").textContent = summary.packagesStaged + " / 6";
   byId("manualErrors").textContent = summary.misSortsAwaitingCorrection;
-  const remaining = shift.pallets.filter(p => p.state === "on-truck");
+  const carriedId = shift.worker.carrying?.id;
+  const remaining = shift.pallets.filter(p => p.state === "on-truck" && p.id !== carriedId);
   byId("manualTruck").innerHTML = remaining.length
     ? remaining.map(p => '<div class="manual-pallet"><b>' + p.id + '</b> · 3 packages<br><button data-unload="' + p.id + '">Carry pallet to receiving · 4m</button></div>').join("")
-    : '<div class="manual-pallet">Truck empty · manifest unloaded</div>';
+    : '<div class="manual-pallet">' + (shift.worker.carrying?.kind === "pallet" ? "Pallet in transit with employee" : "Truck empty · manifest unloaded") + '</div>';
   byId("manualReceiving").innerHTML = shift.pallets.filter(p => p.state !== "on-truck").map(p =>
-    '<div class="manual-pallet"><b>' + p.id + '</b> · receiving' + p.packages.filter(pkg => pkg.state !== "mis-sorted").map(packageCard).join("") + '</div>'
+    '<div class="manual-pallet"><b>' + p.id + '</b> · receiving' + p.packages.filter(pkg => pkg.state !== "mis-sorted" && pkg.id !== carriedId).map(packageCard).join("") + '</div>'
   ).join("") || '<small class="muted">No pallets received yet.</small>';
   byId("manualSorting").innerHTML = allPackages().filter(p => p.state === "mis-sorted").map(packageCard).join("") ||
     '<small class="muted">Mis-sorts requiring rehandling appear here.</small>';
@@ -85,9 +87,9 @@ function render() {
   activeZone.classList.add("active");
   let workerToken = byId("manualWorkerToken");
   if (!workerToken) { workerToken = document.createElement("div"); workerToken.id = "manualWorkerToken"; workerToken.className = "manual-worker"; }
-  workerToken.textContent = "♟ Employee WORKER-01 · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · " + shift.worker.task;
+  workerToken.textContent = "♟ Employee WORKER-01 · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ")" + (shift.worker.carrying ? " · carrying " + shift.worker.carrying.kind + " " + shift.worker.carrying.id : "") + " · " + shift.worker.task;
   activeZone.insertBefore(workerToken, activeZone.children[1] || null);
-  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · " + location.replaceAll("-", " ") + " · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ") · route " + shift.worker.lastRoute.length + " cells · " + shift.facility.blocked.length + " equipment/wall obstacles" + (layoutChangedDuringShift ? " · FLOOR CHANGED — restart shift to apply" : "") + " · task: " + shift.worker.task;
+  byId("manualWorkerStatus").textContent = "Employee WORKER-01 · " + location.replaceAll("-", " ") + " · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ")" + (shift.worker.carrying ? " · carrying " + shift.worker.carrying.kind + " " + shift.worker.carrying.id : "") + " · route " + shift.worker.lastRoute.length + " cells · " + shift.facility.blocked.length + " equipment/wall obstacles" + (layoutChangedDuringShift ? " · FLOOR CHANGED — restart shift to apply" : "") + " · task: " + shift.worker.task;
   renderRouteGrid();
   byId("manualFloor").querySelectorAll("button, select").forEach(control => { control.disabled = isManualTaskInProgress(shift); });
   byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
