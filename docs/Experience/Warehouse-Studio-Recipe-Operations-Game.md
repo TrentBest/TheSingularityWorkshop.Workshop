@@ -45,54 +45,9 @@ Investments trade current cash for future throughput or capacity:
 
 The economic loop is deliberately legible: handled product generates revenue; exceptions, rehandling, and bottlenecks consume margin; investments cost cash up front but improve later shifts. Keep the simulation values clearly identified as game parameters, not real-world engineering or financial estimates.
 
-## Current browser prototype boundary
-
-The current interactive page implements:
-- A scrollable top-down site map.
-- Selectable inbound vehicles and a scripted demand wave.
-- A recipe library with editable ordered steps and constraints.
-- Recipe execution and explicit mismatch exceptions.
-- A 60-foot / 12-unit escalation vehicle.
-- Investments in exterior land, interior floor, sorting equipment, and conveyors.
-- Simplified shift economics and replay of the same demand.
-
-The page remains a browser game simulation. The separate C# adapter is compiled and exercised against the actual DataWarehouse project in Pages CI, but the browser simulation does not yet consume live .NET records. Do not describe the browser game as DataWarehouse-backed until that runtime connection exists.
-
-## Next engineering slices
-
-1. Replace the browser fixture's single-step state mutation with a deterministic recipe execution engine and explicit per-step outcomes.
-2. Add recipe versioning, cloning, conditions, exception branches, and vehicle/load compatibility rules.
-3. Model docks, transfer bridges, sorters, storage zones, and equipment as domain records in the .NET adapter.
-4. Add scenario definitions so the same arrival wave can be replayed against different recipes and facility layouts.
-5. Measure throughput, queue time, utilization, exception rate, and profit with reproducible tests.
-6. Connect the browser view to a real service only after the domain model and API contract are proven.
-
-## Design guardrails
-
-- The player designs the process; the system reveals the consequences.
-- Automation creates leverage but does not erase novel problems.
-- Physical layout and recipe logic are coupled: a valid recipe can still be blocked by insufficient dock, conveyor, sorter, or storage capacity.
-- Distinguish deterministic browser simulation from real .NET storage integration.
-- No autonomous release, publication, or unrelated deployment is implied by this experience work.
-
-
-## Recipe authoring controls
-
-The editor supports both updating the selected recipe and saving a new recipe variant. This makes it possible to preserve a standard procedure while creating a one-off recipe for an unusual arrival.
-
-Dock routing is a recipe-level rule:
-- **Length rule:** vehicles over 40 feet go to Dock 03; standard vehicles are balanced across Docks 01 and 02.
-- **Balanced rule:** distribute across all compatible docks.
-- **Fixed dock:** explicitly route to Dock 01, 02, or 03.
-
-Execution rejects missing required operations, duplicate operations, and out-of-order procedures. An unsaved recipe cannot be executed. These are deliberately strict constraints: the player must define a valid process rather than receiving a hidden automatic correction.
-
-The browser editor also persists the recipe library in the current browser using a versioned local-storage envelope. Saved entries are revalidated on restore (identity, name length, vehicle/unit bounds, destination, dock policy, known unique operations, and library size); malformed or unsupported data falls back to the default recipes. Recipe names are HTML-escaped when rendered. This persistence is browser-local only: it is not shared across devices, synchronized to a server, or stored in DataWarehouse.
-
-
 ## Player-built starter warehouse
 
-The next playable slice introduces a true tile editor rather than treating the facility as a fixed illustration. The starter interior is a 3×3 grid; each tile holds at most one piece. The initial layout contains one inbound dock, one small package sorter, three destination bins (North, Central, South), one outbound van lane, and one worker.
+The current build-mode prototype introduces a tile editor rather than treating the facility as a fixed illustration. The starter interior is a 3×3 grid; each tile holds at most one piece. The prototype fixture currently contains an inbound dock, small package sorter, three destination bins, outbound van lane, and one worker.
 
 Build-mode interactions:
 - Choose a piece from the starter palette and click an empty tile to place it.
@@ -103,7 +58,63 @@ Build-mode interactions:
 - Placement and movement are rejected when a required equipment clearance would be eliminated or a tile is occupied.
 - The floor layout is stored in versioned browser-local storage and restored on reload. Resetting the demand wave does not erase the player's floor layout.
 
-This is the first editor foundation, not yet the complete progression system. The next layers are explicit worker pathfinding and task assignment, package movement through the first sorter into destination bins, van-load consolidation as the second unlockable machine, challenge-based piece unlocks, and larger floor footprints. Medium packages and truck-scale logistics should arrive only after the small-package loop is playable and measurable.
+This editor is a foundation, not the final progression start. The intended first scenario begins with one employee and manual handling; the pre-placed worker and sorter are prototype fixtures and should become earned capabilities in the progression design below.
+
+## Direction
+
+Warehouse Studio should begin with labor rather than equipment. The first scenario is intentionally primitive: one employee, one inbound truck, pallets unloaded and carried individually into processing, then packages hand-sorted by hand once unloading is complete. The player feels the cost of every movement and every manual decision.
+
+The progression is earned mechanization:
+1. **Manual operation:** one employee unloads pallets one at a time, carries them to processing, hand-sorts packages, and stages completed work for outbound collection.
+2. **Basic handling:** buy a forklift to move pallets faster and reduce manual carrying. The forklift changes movement capacity, turning space, aisle needs, and congestion—not merely a global speed multiplier.
+3. **Labor growth:** hire additional employees. More people increase parallel work only when task assignment, access, and floor space support them; otherwise they can obstruct one another or wait.
+4. **First automation:** add a small sorter and then conveyors or transfer equipment. Equipment improves throughput but introduces placement, clearance, capacity, routing, and maintenance constraints.
+5. **Operational refinement:** observe mis-sorts, exceptions, rehandling, queues, and worker corrections. Reposition equipment, alter routing and procedures, then replay the same demand to compare results.
+6. **Facility expansion:** unlock larger footprints and more complex flows as the player proves the current operation.
+
+The player should see the operation happen. A pallet must physically move from truck to processing; packages must travel through the chosen process; incorrect destinations should be visible; and a worker should retrieve, correct, and re-route a mis-sorted package. The simulation must not hide failure behind aggregate counters.
+
+## Facility classes and scoring
+
+Facilities are evaluated at five distinct sort-size scales:
+- Small
+- Medium
+- Large
+- XL
+- Oversized
+
+Each size class should have its own scenario set, demand profile, constraints, and score. A layout that excels at small parcels must not automatically receive a high score for oversized freight. Scenarios should expose different physical requirements: package/pallet dimensions, handling method, turning and aisle clearance, equipment footprint, staging space, destination count, and throughput demand.
+
+Provide a score for each class and a separate comprehensive score across all five. The comprehensive result should reward balanced capability rather than allowing one exceptional class to conceal a broken one. Show the component measures and penalties behind each score so players can understand what to improve. Candidate measures include throughput, completion time, sort accuracy, rehandling/correction rate, queueing, worker utilization and safety/access violations. Normalize class scores against their own scenario expectations before computing the cross-class result; document the aggregation rule and test it against edge cases.
+
+Do not present a single universal "best warehouse" as a fixed blueprint. The best design is a tested design that performs well across the specified demand and size classes. Keep scenario inputs deterministic so players can replay the same challenge after changing staffing, equipment, recipes, or layout.
+
+## Progression and economy guardrails
+
+- Unlock capabilities through challenges and demonstrated performance; cash purchases unlocked equipment and expansions.
+- Early manual work must remain viable and legible, but its throughput and labor cost should make the value of mechanization obvious.
+- Every upgrade must have a physical and operational trade-off. A forklift needs maneuvering space; more employees need non-conflicting routes; sorters need feed/output capacity and service access; conveyors constrain layout and flow.
+- Equipment must not confer an unexplained global speed bonus. Model the work it performs and the constraints it introduces.
+- Mis-sorts and blocked routes must produce observable corrective work and measurable costs.
+- Compare before/after runs using the same demand seed and scenario rules.
+- Treat scores and economic values as game balance parameters, not real-world engineering or financial benchmarks.
+
+## Implementation sequence
+
+1. Build the smallest complete manual loop: truck arrival, one employee unloads pallets individually, carries them to processing, hand-sorts packages, and stages outbound work.
+2. Add task ownership, worker movement/pathfinding, queues, and deterministic task scheduling. Prevent impossible task completion when routes are blocked.
+3. Add visible package identity/destination and deliberate mis-sort/correction behavior.
+4. Introduce forklift as the first mechanization unlock, with footprint, turning clearance, and measurable pallet-handling benefit.
+5. Add employee hiring and task assignment, including congestion and idle-time diagnostics.
+6. Add first sorter and conveyors, with capacity, routing, service clearance, and observable faults.
+7. Establish deterministic scenarios for Small through Oversized and per-class scorecards, then the balanced comprehensive score.
+8. Expand challenge progression and facility footprint only after the smaller loop is testable.
+
+This progression supersedes any assumption that the starter warehouse begins with a worker and sorter already doing automated package processing. The starter scenario should begin with the single employee and manual handling; the sorter, forklift, additional staff, and conveyors become earned capabilities. Preserve the distinction between this design direction and currently implemented browser prototype behavior.
+
+## Current browser prototype boundary
+
+The current browser build-mode prototype still contains a pre-placed worker and small sorter in its starter layout, alongside a 3×3 tile editor. That is a prototype fixture, not the final progression start. The manual labor loop, visible package-by-package movement, mis-sort corrections, forklift progression, multi-worker scheduling, five class-specific scenarios, and comprehensive score are planned and are not yet implemented.
 
 
 ## Place in the Workshop story
@@ -117,3 +128,11 @@ This provides a natural later connection to trade, frontier supply, settlement, 
 StoryBuilder coordination is tracked in [StoryBuilder issue #23](https://github.com/TrentBest/StoryBuilder/issues/23). The requested coordination keeps two linked records distinct: the factual build record (implemented mechanics, plans, dependencies, and verification) and the fictional narrative/canon record (proposed in-world context and any later accepted continuity). Page copy must continue to distinguish working browser gameplay from planned features and from the separate .NET DataWarehouse adapter; the browser prototype is not live DataWarehouse-backed.
 
 The Workshop page should serve as the playable proof and implementation gallery. StoryBuilder should provide the cross-Experience narrative/continuity record and shared presentation conventions, with reciprocal links added when that record is established.
+
+## Design guardrails
+
+- The player designs the process; the system reveals the consequences.
+- Automation creates leverage but does not erase novel problems.
+- Physical layout and recipe logic are coupled: a valid recipe can still be blocked by insufficient dock, conveyor, sorter, or storage capacity.
+- Distinguish deterministic browser simulation from real .NET storage integration.
+- No autonomous release, publication, or unrelated deployment is implied by this experience work.
