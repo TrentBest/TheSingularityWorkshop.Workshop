@@ -96,10 +96,11 @@ test("editable floor equipment becomes route obstacles while worker and van tile
     { x: 2, y: 2 }, { x: 5, y: 2 }, { x: 8, y: 2 }, { x: 2, y: 1 }
   ]);
   const shift = createManualShift(0, facility);
-  assert.throws(() => unloadNextPallet(shift), /No walkable route.*task blocked/);
-  assert.equal(shift.pallets[0].state, "on-truck");
-  assert.deepEqual(shift.worker.cell, { x: 1, y: 2 });
-  assert.equal(shift.elapsedMinutes, 0);
+  unloadNextPallet(shift);
+  assert.equal(shift.pallets[0].state, "receiving");
+  assert.deepEqual(shift.worker.cell, { x: 4, y: 2 });
+  assert.equal(shift.worker.lastRoute.length, 6);
+  assert.ok(!shift.worker.lastRoute.some(cell => cell.x === 2 && [1, 2].includes(cell.y)));
 });
 
 test("invalid editable floor pieces fail closed during grid translation", () => {
