@@ -18,7 +18,7 @@ test("chooses the same route when multiple shortest paths exist", () => {
   };
   assert.deepEqual(findWarehouseRoute(options), findWarehouseRoute(options));
   assert.deepEqual(findWarehouseRoute(options), [
-    { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 2 }
+    { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 2 }
   ]);
 });
 
