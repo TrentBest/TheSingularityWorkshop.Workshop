@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createManualShift, unloadNextPallet, getShiftSummary } from "../warehouse-studio-manual-shift.js";
+import { beginManualTask, advanceWorkerStep, isManualTaskInProgress } from "../warehouse-studio-manual-shift-tasks.js";
+
+test("walking advances one tile per step and cargo stays unchanged until arrival and work", () => {
+  const shift = createManualShift();
+  const pallet = shift.pallets[0];
+  const start = { ...shift.worker.cell };
+  const task = beginManualTask(shift, "unload");
+  assert.equal(task.destination, "receiving");
+  assert.equal(task.steps, 3);
+  assert.equal(isManualTaskInProgress(shift), true);
+  assert.equal(pallet.state, "on-truck");
+  assert.deepEqual(shift.worker.cell, start);
+  assert.equal(shift.elapsedMinutes, 0);
+
+  const first = advanceWorkerStep(shift);
+  assert.equal(first.stage, "walking");
+  assert.deepEqual(shift.worker.cell, { x: 2, y: 2 });
+  assert.equal(shift.elapsedMinutes, 1);
+  assert.equal(pallet.state, "on-truck");
+
+  advanceWorkerStep(shift);
+  const arrival = advanceWorkerStep(shift);
+  assert.equal(arrival.stage, "walking");
+  assert.deepEqual(shift.worker.cell, { x: 4, y: 2 });
+  assert.equal(shift.worker.location, "receiving");
+  assert.equal(pallet.state, "on-truck");
+
+  const completed = advanceWorkerStep(shift);
+  assert.equal(completed.complete, true);
+  assert.equal(pallet.state, "receiving");
+  assert.equal(shift.elapsedMinutes, 7);
+  assert.equal(isManualTaskInProgress(shift), false);
+  assert.equal(getShiftSummary(shift).palletsRemainingOnTruck, 1);
+});
+
+test("a blocked task fails before reserving a task or mutating worker and cargo", () => {
+  const shift = createManualShift(0, { blocked: [0, 1, 2, 3, 4].map(y => ({ x: 2, y })) });
+  assert.throws(() => beginManualTask(shift, "unload"), /No walkable route/);
+  assert.equal(isManualTaskInProgress(shift), false);
+  assert.deepEqual(shift.worker.cell, { x: 1, y: 2 });
+  assert.equal(shift.pallets[0].state, "on-truck");
+  assert.equal(shift.elapsedMinutes, 0);
+});
+
+test("a second task cannot start while the worker is walking or working", () => {
+  const shift = createManualShift();
+  beginManualTask(shift, "unload");
+  assert.throws(() => beginManualTask(shift, "unload"), /already performing/);
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(shift.pallets[0].state, "receiving");
+});
+
+test("time-stepped and synchronous execution produce the same deterministic shift", () => {
+  const sync = createManualShift(4);
+  const stepped = createManualShift(4);
+  unloadNextPallet(sync);
+  beginManualTask(stepped, "unload");
+  while (isManualTaskInProgress(stepped)) advanceWorkerStep(stepped);
+  assert.equal(stepped.elapsedMinutes, sync.elapsedMinutes);
+  assert.equal(stepped.pallets[0].state, sync.pallets[0].state);
+  assert.deepEqual(stepped.worker.cell, sync.worker.cell);
+  assert.equal(stepped.worker.location, sync.worker.location);
+});
