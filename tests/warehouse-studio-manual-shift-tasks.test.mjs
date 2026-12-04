@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createManualShift, unloadNextPallet, handSortPackage, getShiftSummary } from "../warehouse-studio-manual-shift.js";
-import { beginManualTask, advanceWorkerStep, isManualTaskInProgress } from "../warehouse-studio-manual-shift-tasks.js";
+import { beginManualTask, advanceWorkerStep, isManualTaskInProgress, enqueueManualTask, beginNextManualTask, getManualTaskQueue } from "../warehouse-studio-manual-shift-tasks.js";
 
 test("walking advances one tile per step and cargo stays unchanged until arrival and work", () => {
   const shift = createManualShift();
@@ -126,4 +126,62 @@ test("worker carries a correctly sorted package to outbound and only stages it o
   assert.equal(shift.outbound.includes(pkg.id), true);
   assert.equal(shift.worker.carrying, null);
   assert.equal(shift.cash, 5);
+});
+
+
+test("FIFO task queue preserves ownership and runs dependent work in request order", async () => {
+  const shift = createManualShift();
+  const pkg = shift.pallets[0].packages[0];
+  const first = enqueueManualTask(shift, "unload");
+  const second = enqueueManualTask(shift, "unload");
+  const third = enqueueManualTask(shift, "sort", { packageId: pkg.id, destination: pkg.destination });
+
+  assert.deepEqual([first.id, second.id, third.id], ["TASK-001", "TASK-002", "TASK-003"]);
+  const exposedQueue = getManualTaskQueue(shift);
+  exposedQueue[0].args.packageId = "MUTATED";
+  assert.equal(getManualTaskQueue(shift)[0].type, "unload");
+
+  const startedFirst = beginNextManualTask(shift);
+  assert.equal(startedFirst.queueId, first.id);
+  assert.equal(startedFirst.ownerWorkerId, "WORKER-01");
+  assert.equal(shift.pendingTask.ownerWorkerId, "WORKER-01");
+  assert.throws(() => beginNextManualTask(shift), /already performing/);
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+
+  const startedSecond = beginNextManualTask(shift);
+  assert.equal(startedSecond.queueId, second.id);
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+
+  const startedThird = beginNextManualTask(shift);
+  assert.equal(startedThird.queueId, third.id);
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(pkg.state, "sorted");
+  assert.deepEqual(getManualTaskQueue(shift), []);
+});
+
+test("an ineligible queue head remains queued and does not mutate the shift", () => {
+  const shift = createManualShift();
+  const pkg = shift.pallets[0].packages[0];
+  const queued = enqueueManualTask(shift, "sort", { packageId: pkg.id, destination: pkg.destination });
+  const before = {
+    cell: { ...shift.worker.cell },
+    elapsedMinutes: shift.elapsedMinutes,
+    packageState: pkg.state
+  };
+
+  assert.throws(() => beginNextManualTask(shift), /cannot begin until every pallet is unloaded/);
+  assert.equal(getManualTaskQueue(shift)[0].id, queued.id);
+  assert.deepEqual(shift.worker.cell, before.cell);
+  assert.equal(shift.elapsedMinutes, before.elapsedMinutes);
+  assert.equal(pkg.state, before.packageState);
+  assert.equal(isManualTaskInProgress(shift), false);
+});
+
+test("a pending task cannot advance under a different worker identity", () => {
+  const shift = createManualShift();
+  beginManualTask(shift, "unload");
+  shift.worker.id = "WORKER-OTHER";
+  assert.throws(() => advanceWorkerStep(shift), /owner does not match/);
+  assert.equal(shift.elapsedMinutes, 0);
+  assert.deepEqual(shift.worker.cell, { x: 1, y: 2 });
 });
