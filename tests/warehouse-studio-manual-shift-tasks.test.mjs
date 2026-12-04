@@ -97,7 +97,6 @@ test("worker carries a mis-sorted package through correction and clears the payl
   unloadNextPallet(shift);
   const pkg = shift.pallets[0].packages[0];
   const wrongDestination = pkg.destination === "NORTH" ? "SOUTH" : "NORTH";
-  const { handSortPackage } = awaitlessDomainCommands;
   handSortPackage(shift, pkg.id, wrongDestination);
   assert.equal(pkg.state, "mis-sorted");
 
