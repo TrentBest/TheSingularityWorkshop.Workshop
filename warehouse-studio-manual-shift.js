@@ -94,6 +94,8 @@ export function createManualShift(seed = 0, facility = {}) {
     elapsedMinutes: 0,
     cash: 0,
     worker: { id: "WORKER-01", task: "idle", location: "truck-side", cell: { ...start }, lastRoute: [ { ...start } ] },
+    manualTaskQueue: [],
+    nextManualTaskSequence: 1,
     truck: { id: "INBOUND-01", state: "at-dock" },
     pallets: makeManifest(seed),
     outbound: [],
