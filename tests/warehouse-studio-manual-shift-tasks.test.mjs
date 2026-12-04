@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createManualShift, unloadNextPallet, getShiftSummary } from "../warehouse-studio-manual-shift.js";
+import { createManualShift, unloadNextPallet, handSortPackage, getShiftSummary } from "../warehouse-studio-manual-shift.js";
 import { beginManualTask, advanceWorkerStep, isManualTaskInProgress } from "../warehouse-studio-manual-shift-tasks.js";
 
 test("walking advances one tile per step and cargo stays unchanged until arrival and work", () => {
@@ -88,4 +88,43 @@ test("worker carries an identified package during hand sorting without premature
   while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
   assert.equal(shift.worker.carrying, null);
   assert.equal(pkg.state, "sorted");
+});
+
+
+test("worker carries a mis-sorted package through correction and clears the payload on commit", () => {
+  const shift = createManualShift();
+  unloadNextPallet(shift);
+  unloadNextPallet(shift);
+  const pkg = shift.pallets[0].packages[0];
+  const wrongDestination = pkg.destination === "NORTH" ? "SOUTH" : "NORTH";
+  const { handSortPackage } = awaitlessDomainCommands;
+  handSortPackage(shift, pkg.id, wrongDestination);
+  assert.equal(pkg.state, "mis-sorted");
+
+  beginManualTask(shift, "correct", { packageId: pkg.id });
+  assert.deepEqual(shift.worker.carrying, { kind: "package", id: pkg.id });
+  assert.equal(pkg.state, "mis-sorted");
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(pkg.state, "corrected");
+  assert.equal(shift.worker.carrying, null);
+});
+
+test("worker carries a correctly sorted package to outbound and only stages it on task completion", () => {
+  const shift = createManualShift();
+  unloadNextPallet(shift);
+  unloadNextPallet(shift);
+  const pkg = shift.pallets[0].packages[0];
+  beginManualTask(shift, "sort", { packageId: pkg.id, destination: pkg.destination });
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(pkg.state, "sorted");
+
+  beginManualTask(shift, "stage", { packageId: pkg.id });
+  assert.deepEqual(shift.worker.carrying, { kind: "package", id: pkg.id });
+  assert.equal(pkg.state, "sorted");
+  assert.equal(shift.outbound.includes(pkg.id), false);
+  while (isManualTaskInProgress(shift)) advanceWorkerStep(shift);
+  assert.equal(pkg.state, "staged");
+  assert.equal(shift.outbound.includes(pkg.id), true);
+  assert.equal(shift.worker.carrying, null);
+  assert.equal(shift.cash, 5);
 });
