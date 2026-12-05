@@ -1,5 +1,5 @@
 import { createManualShift, createFacilityFromBuildLayout, getShiftSummary } from "./warehouse-studio-manual-shift.js";
-import { beginManualTask, advanceWorkerStep, isManualTaskInProgress } from "./warehouse-studio-manual-shift-tasks.js";
+import { enqueueManualTask, beginNextManualTask, getManualTaskQueue, advanceWorkerStep, isManualTaskInProgress } from "./warehouse-studio-manual-shift-tasks.js";
 
 const byId = id => document.getElementById(id);
 const currentFacility = () => createFacilityFromBuildLayout(window.getWarehouseStudioBuildLayout?.() ?? []);
@@ -9,26 +9,40 @@ let movementTimer = null;
 const destinations = ["NORTH", "CENTRAL", "SOUTH"];
 const allPackages = () => shift.pallets.flatMap(pallet => pallet.packages);
 const escapeText = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function runTask(type, args = {}) {
-  if (isManualTaskInProgress(shift)) return;
-  try {
-    beginManualTask(shift, type, args);
-    render();
-    movementTimer = window.setInterval(() => {
-      try {
+function stopMovementTimer() {
+  stopMovementTimer();
+}
+function startMovementTimer() {
+  if (movementTimer !== null) return;
+  movementTimer = window.setInterval(() => {
+    try {
+      if (isManualTaskInProgress(shift)) {
         const step = advanceWorkerStep(shift);
-        render();
-        if (step.complete || !step.advanced) {
-          window.clearInterval(movementTimer);
-          movementTimer = null;
+        if (step.complete) shift.events.push("Completed " + step.queueId + " · " + step.ownerWorkerId + " · " + step.type + ".");
+      } else {
+        const started = beginNextManualTask(shift);
+        if (!started) {
+          stopMovementTimer();
+          render();
+          return;
         }
-      } catch (error) {
-        window.clearInterval(movementTimer);
-        movementTimer = null;
-        shift.events.push("Blocked: " + error.message);
-        render();
+        shift.events.push("Dispatched " + started.queueId + " to " + started.ownerWorkerId + " · " + started.type + ".");
       }
-    }, 220);
+      render();
+      if (!isManualTaskInProgress(shift) && getManualTaskQueue(shift).length === 0) stopMovementTimer();
+    } catch (error) {
+      stopMovementTimer();
+      shift.events.push("Queue blocked: " + error.message);
+      render();
+    }
+  }, 220);
+}
+function runTask(type, args = {}) {
+  try {
+    const entry = enqueueManualTask(shift, type, args);
+    shift.events.push("Queued " + entry.id + " · " + type + " for WORKER-01.");
+    render();
+    startMovementTimer();
   } catch (error) {
     shift.events.push("Blocked: " + error.message);
     render();
@@ -91,7 +105,13 @@ function render() {
   activeZone.insertBefore(workerToken, activeZone.children[1] || null);
   byId("manualWorkerStatus").textContent = "Employee WORKER-01 · " + location.replaceAll("-", " ") + " · tile (" + shift.worker.cell.x + ", " + shift.worker.cell.y + ")" + (shift.worker.carrying ? " · carrying " + shift.worker.carrying.kind + " " + shift.worker.carrying.id : "") + " · route " + shift.worker.lastRoute.length + " cells · " + shift.facility.blocked.length + " equipment/wall obstacles" + (layoutChangedDuringShift ? " · FLOOR CHANGED — restart shift to apply" : "") + " · task: " + shift.worker.task;
   renderRouteGrid();
-  byId("manualFloor").querySelectorAll("button, select").forEach(control => { control.disabled = isManualTaskInProgress(shift); });
+  const pending = shift.pendingTask;
+  const queued = getManualTaskQueue(shift);
+  const queueRoot = byId("manualQueue");
+  if (queueRoot) {
+    const active = pending ? '<div class="manual-queue-item active"><b>' + escapeText(pending.queueId || "ACTIVE") + '</b> · ' + escapeText(pending.type) + ' · owner ' + escapeText(pending.ownerWorkerId) + ' · IN PROGRESS</div>' : "";
+    queueRoot.innerHTML = active + (queued.length ? queued.map((task, index) => '<div class="manual-queue-item"><b>' + escapeText(task.id) + '</b> · ' + escapeText(task.type) + ' · WORKER-01 · ' + (index === 0 && !pending ? "NEXT" : "WAITING") + '</div>').join("") : '<small class="muted">Queue empty · employee awaiting instructions.</small>');
+  }
   byId("manualTrace").innerHTML = shift.events.slice(-7).reverse().map(e => "<p>" + escapeText(e) + "</p>").join("");
   byId("manualTruck").querySelectorAll("[data-unload]").forEach(button => button.addEventListener("click", () => runTask("unload")));
   byId("manualReceiving").querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
