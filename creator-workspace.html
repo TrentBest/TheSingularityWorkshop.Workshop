@@ -18,7 +18,7 @@ button{font:inherit;color:var(--ink);background:#1b2b41;border:1px solid var(--l
 .trace{font-size:11px;color:var(--muted);max-height:160px;overflow:auto}.trace p{margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid #ffffff10}
 .connection{border:1px solid #8ee0b255;border-radius:9px;padding:9px;margin:8px 0;background:#10271f;font-size:11px}.connection b{color:var(--green)}
 .choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.choice button.active{border-color:var(--gold);color:var(--gold)}.callout{font-size:10px;color:var(--gold);margin-top:12px}
-.footer{color:#8192aa;font-size:11px;margin-top:18px}
+.footer{color:#8192aa;font-size:11px;margin-top:18px}.candidate-output{white-space:pre-wrap;overflow:auto;max-height:280px;background:#081321;border:1px solid #ffffff20;border-radius:9px;padding:10px;font-size:10px;color:#bfe8f3}.candidate-status{font-size:10px;color:var(--muted);margin:8px 0}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.floor{min-height:380px}}
 </style></head>
 <body>
@@ -34,7 +34,7 @@ button{font:inherit;color:var(--ink);background:#1b2b41;border:1px solid var(--l
 <div class="bundle"><strong>Hermit</strong><small>Creator companion · Workshop resident</small><button data-load="hermit">Mount Hermit</button></div>
 <div class="callout">These are local teaching fixtures, not real package identities or provider registrations.</div>
 </div></aside>
-<section class="panel"><h2>Diegetic workspace · mounted contributions</h2><div class="floor"><div class="floor-head"><span id="floorState">No contributed stations mounted</span><span>Creator-owned candidate</span></div><div class="stations" id="stations"><div class="empty" id="empty"><strong>Begin with a MicroBundle</strong>Load one from the library. Workshop will inspect its declared providers and mount any diegetic tool contribution.</div></div></div><div class="pad"><b style="font-size:12px">Output being authored</b><div class="choice"><button class="active" data-output="experience">Experience</button><button data-output="microbundle">MicroBundle</button></div><p id="outputNote" style="color:var(--muted);font-size:11px;margin-bottom:0">A complete Experience composition, with pinned MicroBundle identities and prepared state.</p></div></section>
+<section class="panel"><h2>Diegetic workspace · mounted contributions</h2><div class="floor"><div class="floor-head"><span id="floorState">No contributed stations mounted</span><span>Creator-owned candidate</span></div><div class="stations" id="stations"><div class="empty" id="empty"><strong>Begin with a MicroBundle</strong>Load one from the library. Workshop will inspect its declared providers and mount any diegetic tool contribution.</div></div></div><div class="pad"><b style="font-size:12px">Output being authored</b><div class="choice"><button class="active" data-output="experience">Experience</button><button data-output="microbundle">MicroBundle</button></div><p id="outputNote" style="color:var(--muted);font-size:11px;margin-bottom:0">A reviewable candidate snapshot of the loaded MicroBundles and creator-approved connections. This is not a production manifest or runtime activation.</p><div class="choice"><button id="prepareCandidate">Prepare candidate snapshot</button></div><p id="candidateStatus" class="candidate-status">No candidate prepared.</p><pre id="candidateOutput" class="candidate-output">Load one or more fixture bundles to begin.</pre></div></section>
 <aside class="panel"><h2>Workshop · composition authority</h2><div class="pad"><div style="font-size:12px;color:var(--muted)">Provider discovery</div><div id="discovery" style="margin:5px 0 14px">Awaiting bundle load</div><div style="font-size:12px;color:var(--muted)">Creator-approved connections</div><div id="connections"><p style="font-size:11px;color:var(--muted)">No connections yet. Mount two compatible contributions to propose a connection.</p></div><div style="font-size:12px;color:var(--muted);margin-top:16px">Activity trace</div><div class="trace" id="trace"><p>Workshop host ready. No external code has been loaded.</p></div><div class="callout">Discovery is not execution permission. This prototype does not invoke domain operations, FSM_COS, or external services.</div></div></aside>
 </div>
 <p class="footer">Design rule: providers describe typed tools and ports; Workshop renders and governs them. See the host reference core and acceptance tests for strict provider, trust, and connection validation. A contribution cannot take over the host, silently connect to another creator's work, or mutate its source bundle's baseline.</p>
@@ -53,7 +53,7 @@ const definitions={
 };
 const fixtures=new Map(Object.entries(definitions).filter(([,d])=>d.providerId).map(([key,d])=>[d.providerId,{id:d.providerId,contractVersion:"1",contribution:{tools:d.tools}}]));
 const host=WorkshopDiegeticComposition.createHost({workspaceId,creatorId,trustedPublishers:[publisherId],resolveProvider:(bundle,declaration)=>fixtures.get(declaration.id)||null});
-const loaded=new Map(),pending=new Map();let output="experience",proposalSequence=0;
+const loaded=new Map(),pending=new Map();let output="experience",proposalSequence=0,candidate=null;
 const $=s=>document.querySelector(s);
 function log(message){const p=document.createElement("p");p.textContent=message;$("#trace").prepend(p)}
 function showError(error){$("#discovery").textContent="Composition rejected: "+error.message;log("Host rejected operation: "+error.message)}
@@ -66,6 +66,22 @@ function portRows(station){
   const kind=document.createElement("b");kind.textContent=port.direction.toUpperCase();row.append(label,kind);wrap.append(row);
  }));
  return wrap;
+}
+function renderCandidate(){
+ const status=$("#candidateStatus"),preview=$("#candidateOutput");
+ if(!candidate){status.textContent="No candidate prepared.";return}
+ const stale=candidate.workspace.revision!==host.snapshot.revision||candidate.outputKind!==output;
+ status.textContent=stale
+  ?"STALE · workspace/output changed; prepare a fresh candidate."
+  :"Prepared · "+candidate.outputKind+" · revision "+candidate.workspace.revision+" · "+candidate.bundles.length+" bundle(s) · "+candidate.approvedConnections.length+" approved connection(s)";
+ preview.textContent=JSON.stringify(candidate,null,2);
+}
+function prepareCandidate(){
+ try{
+  candidate=host.createCandidateSnapshot(output);
+  renderCandidate();
+  log("Prepared reviewable "+output+" candidate snapshot at workspace revision "+candidate.workspace.revision+". No runtime activation or publication occurred.");
+ }catch(e){showError(e)}
 }
 function renderConnections(){
  const el=$("#connections");el.innerHTML="";
@@ -115,6 +131,7 @@ function render(){
  });
  $("#discovery").textContent=snapshot.bundles.length+" bundle(s) loaded · "+snapshot.stations.length+" provider contribution(s) resolved by host";
  renderConnections();
+ renderCandidate();
 }
 function load(key){
  const d=definitions[key],descriptor=bundleDescriptor(key);
@@ -131,6 +148,7 @@ function unloadBundle(bundleId){
  try{host.unloadBundle(bundleId,creatorId);for(const [key,id] of loaded)if(id===bundleId)loaded.delete(key);pending.clear();log("Unloaded "+bundleId+"; dependent connections and pending proposals invalidated.");render()}catch(e){showError(e)}
 }
 document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>load(b.dataset.load));
-document.querySelectorAll("[data-output]").forEach(b=>b.onclick=()=>{output=b.dataset.output;document.querySelectorAll("[data-output]").forEach(x=>x.classList.toggle("active",x===b));$("#outputNote").textContent=output==="experience"?"A complete Experience composition, with pinned MicroBundle identities and prepared state.":"A reusable MicroBundle contribution with declared capabilities, providers, and configuration.";log("Creator selected output target: "+output+".")});
+document.querySelectorAll("[data-output]").forEach(b=>b.onclick=()=>{output=b.dataset.output;document.querySelectorAll("[data-output]").forEach(x=>x.classList.toggle("active",x===b));$("#outputNote").textContent=output==="experience"?"A reviewable Experience candidate snapshot; no host activation or production manifest is created.":"A reviewable MicroBundle candidate snapshot; no package is built or published.";renderCandidate();log("Creator selected candidate output target: "+output+".")});
+$("#prepareCandidate").onclick=prepareCandidate;
 render();
 </script></body></html>
