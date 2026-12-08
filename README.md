@@ -8,11 +8,11 @@ It is a persistent, extensible authoring environment: tools are discovered from 
 
 ## First manifestation
 
-The initial 2D workbench demonstrates two domain studios:
+The initial 2D workbench demonstrates two domain-studio prototypes; Warehouse Studio is a separate browser exhibit:
 
-- **Cosmos Studio** — celestial-body bins, a live orbital system, stellar replacement, planetary worktables, and habitability analysis.
-- **The Forge** — state and transition ingots, typed slots, assembled finite-state machines, and a holodeck for entering and inspecting behavior.
-- **Warehouse Studio** — a playable logistics puzzle: admit trucks, assign docks, unload and sort cargo, fulfill outbound orders, diagnose bad flows, and refit the inherited site. The current [browser fixture](warehouse-studio.html) is deterministic and explicitly not yet backed by the .NET DataWarehouse library; see the [experience design brief](https://github.com/TrentBest/TheSingularityWorkshop.DataWarehouse/blob/development/docs/Experience/Warehouse-Studio-Interactive-Operations-Experience.md) and [implementation issue](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/issues/3).
+- **Cosmos Studio** — browser-side celestial-body bins, orbit visualization, star replacement, and planetary worktables. Orbital and habitability outputs are local illustrative estimates, not a Physics-owned solver or validated scientific predictions.
+- **The Forge** — a local state/transition graph workbench with ingots, typed placeholders, graph-integrity/reachability checks, and explicit illustrative stepping. Guard evaluation and FSM runtime semantics are not connected; this is not FSM_API or FSM_COS execution.
+- **Warehouse Studio** — a deterministic manual-shift logistics exhibit with one employee, one inbound truck, two pallets, six packages, shortest-path worker movement, hand sorting/correction, outbound staging, and a serial FIFO task queue. The browser simulation is not live DataWarehouse-backed; the separate .NET adapter exercise proves only its storage boundary. See the [operations-game design](docs/Experience/Warehouse-Studio-Recipe-Operations-Game.md) and [implementation issue](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/issues/3).
 
 Explore the [Workshop Pages experience](https://trentbest.github.io/TheSingularityWorkshop.Workshop/) or open its [source prototype](index.html); the [Warehouse Studio](warehouse-studio.html) and [Hermit handling-floor prototype](hermit.html) are also available. The current front door is a 2D prototype, not yet the proposed unified cinematic/composition journey. The [StoryBuilder handoff](docs/STORYBUILDER_HANDOFF.md) records the visitor journey, authority boundaries, exact evidence, and remaining gaps. The Pages workflow builds on `development` and delegates deployment to the pinned CiAi reusable workflow; public deployment now requires an explicit manual `deploy=true` dispatch.
 
