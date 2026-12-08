@@ -60,7 +60,7 @@ FSMs are assembled from state and transition ingots. Slots represent typed requi
 
 ## Creator's Floor
 
-Explore the [diegetic creator workspace prototype](creator-workspace.html), the [IDiegeticGUI composition contract](docs/DIEGETIC_GUI_COMPOSITION.md), and the [host-side composition reference core](diegetic-composition.js) with its [acceptance tests](diegetic-composition.tests.html). The reference core validates resolved provider declarations, typed ports, trust, creator-approved connections, provenance, stale proposals, and unload cleanup. It is a JavaScript contract/test surface—not a compiled MicroBundleDomain/FSM_COS adapter—and the floor still uses local fixtures.
+Explore the [diegetic creator workspace](creator-workspace.html), the [IDiegeticGUI composition contract](docs/DIEGETIC_GUI_COMPOSITION.md), and the [host-side composition reference core](diegetic-composition.js) with its [browser acceptance tests](diegetic-composition.tests.html). The Creator's Floor now resolves declared fixture providers, mounts typed tool stations, proposes compatible port connections, requires creator approval, and assembles a deterministic, deeply immutable candidate snapshot with pinned fixture identities, load order, station provenance, and approved connections. Pending proposals block preparation; later workspace changes mark the candidate stale. This is a tested JavaScript reference journey using local fixtures—not a production Experience manifest, compiled MicroBundleDomain/FSM_COS adapter, package retrieval, dependency closure, arbitration, or runtime activation.
 
 ## Hermit
 
