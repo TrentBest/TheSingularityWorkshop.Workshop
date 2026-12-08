@@ -73,8 +73,9 @@ A link between destinations is visitor navigation, not proof of a package depend
 ## Evidence and publication status
 
 - **Last confirmed Pages deployment:** workflow [#99](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/47266254010), exact source `8cd463077afd6896933b42fa9ecf80da78b4fb1b`. This verifies that historical artifact and deployment, not the later timer correction or current source.
-- **Current source candidate:** `ce33bb625bb14c41959dc546f55fb5962dbef196`.
-- **Current Pages workflow:** run [#106](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/47998515660) is pending at the time of this handoff. It includes the Warehouse timer cleanup regression tests and .NET adapter exercise.
+- **Previously verified source:** [`610fd1511842fa274442136702e23941a0306f53`](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/commit/610fd1511842fa274442136702e23941a0306f53), with [workflow #108](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/47998756319) successful for Node validation, Warehouse timer regression tests, .NET adapter exercise, site assembly/upload; deployment skipped.
+- **Current candidate:** `aa3d8a23d3184050bae481671198a8e8b15e2a0c`, including the deterministic candidate snapshot, its Node tests, and Creator's Floor UI.
+- **Current exact-head Pages verification:** pending after adding Creator's Floor inline-script validation. The run will validate the new candidate assembly tests, browser script syntax, Warehouse timer regression, .NET adapter exercise, and artifact assembly/upload; deployment is expected to remain skipped.
 - **Publication gate:** the Pages workflow now builds on pushes and pull requests, but public deployment requires an explicit `workflow_dispatch` with `deploy=true`. The input defaults to false. No deployment is requested by this handoff.
 
 The current candidate is not represented as a fresh public deployment. A successful build/artifact is not a deployment, and a deployment is not independent browser acceptance.
