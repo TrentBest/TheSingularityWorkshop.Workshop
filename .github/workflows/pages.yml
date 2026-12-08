@@ -58,8 +58,8 @@ jobs:
           import { join } from 'node:path';
           import { execFileSync } from 'node:child_process';
           const html = readFileSync('creator-workspace.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter(match => !/\\bsrc\\s*=/.test(match[1]));
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(match => !/\bsrc\s*=/.test(match[1]));
           if (scripts.length !== 1) throw new Error('Expected exactly one inline Creator\'s Floor script.');
           const path = join(tmpdir(), 'creator-workspace-inline.js');
           writeFileSync(path, scripts[0][2]);
