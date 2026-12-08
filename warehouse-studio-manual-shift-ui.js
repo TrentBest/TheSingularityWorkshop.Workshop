@@ -1,5 +1,6 @@
 import { createManualShift, createFacilityFromBuildLayout, getShiftSummary } from "./warehouse-studio-manual-shift.js";
 import { enqueueManualTask, beginNextManualTask, getManualTaskQueue, advanceWorkerStep, isManualTaskInProgress } from "./warehouse-studio-manual-shift-tasks.js";
+import { stopInterval } from "./warehouse-studio-timer.js";
 
 const byId = id => document.getElementById(id);
 const currentFacility = () => createFacilityFromBuildLayout(window.getWarehouseStudioBuildLayout?.() ?? []);
@@ -10,7 +11,7 @@ const destinations = ["NORTH", "CENTRAL", "SOUTH"];
 const allPackages = () => shift.pallets.flatMap(pallet => pallet.packages);
 const escapeText = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function stopMovementTimer() {
-  stopMovementTimer();
+  movementTimer = stopInterval(movementTimer, handle => window.clearInterval(handle));
 }
 function startMovementTimer() {
   if (movementTimer !== null) return;
@@ -122,8 +123,7 @@ function render() {
   byId("manualReceiving").querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => runTask("stage", { packageId: button.dataset.stage })));
 }
 byId("manualReset").addEventListener("click", () => {
-  if (movementTimer !== null) window.clearInterval(movementTimer);
-  movementTimer = null;
+  stopMovementTimer();
   shift = createManualShift(0, currentFacility());
   layoutChangedDuringShift = false;
   render();
