@@ -72,6 +72,21 @@ jobs:
           import { tmpdir } from 'node:os';
           import { join } from 'node:path';
           import { execFileSync } from 'node:child_process';
+          const html = readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(match => !/\bsrc\s*=/.test(match[1]));
+          if (scripts.length !== 1) throw new Error('Expected exactly one inline Workshop hub script.');
+          const path = join(tmpdir(), 'workshop-index-inline.js');
+          writeFileSync(path, scripts[0][2]);
+          try { execFileSync(process.execPath, ['--check', path], { stdio: 'inherit' }); }
+          finally { rmSync(path, { force: true }); }
+          console.log('Workshop hub inline JavaScript syntax verified.');
+          NODE
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+          import { tmpdir } from 'node:os';
+          import { join } from 'node:path';
+          import { execFileSync } from 'node:child_process';
           const html = readFileSync('warehouse-studio.html', 'utf8');
           const start = html.indexOf('<script>');
           const end = html.indexOf('</script>', start + 8);
