@@ -70,9 +70,9 @@ function portRows(station){
 function renderCandidate(){
  const status=$("#candidateStatus"),preview=$("#candidateOutput");
  if(!candidate){status.textContent="No candidate prepared.";return}
- const stale=candidate.workspace.revision!==host.snapshot.revision||candidate.outputKind!==output;
+ const stale=candidate.workspace.revision!==host.snapshot.revision||candidate.outputKind!==output||pending.size>0;
  status.textContent=stale
-  ?"STALE · workspace/output changed; prepare a fresh candidate."
+  ?"STALE · workspace/output changed or connection approval is pending; prepare again after review."
   :"Prepared · "+candidate.outputKind+" · revision "+candidate.workspace.revision+" · "+candidate.bundles.length+" bundle(s) · "+candidate.approvedConnections.length+" approved connection(s)";
  preview.textContent=JSON.stringify(candidate,null,2);
 }
