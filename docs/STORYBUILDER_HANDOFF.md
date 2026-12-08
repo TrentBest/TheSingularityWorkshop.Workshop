@@ -1,0 +1,111 @@
+# StoryBuilder Handoff — The Workshop Composition Environment
+
+**Status:** Proposed visitor journey; technical status is source-backed below.  
+**Implementation owner:** TheSingularityWorkshop.Workshop  
+**Narrative and destination-coordination owner:** StoryBuilder  
+**Coordination:** [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21)  
+**Workshop engineering work:** [Workshop issue #2](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/issues/2)  
+**Pages:** https://trentbest.github.io/TheSingularityWorkshop.Workshop/
+
+## One-sentence role in the shared universe
+
+**The Workshop is the visitor's composition environment: the place where independently owned capabilities are discovered, inspected, assembled into candidate Experiences, and prepared for a host to present.**
+
+It is a major destination in the shared Workshop universe, not a generic repository lobby and not a claim that every capability is already composed or executable.
+
+StoryBuilder owns shared narrative canon, scene/beat grammar, continuity, destination identity and placement. Workshop owns its own authoring environment, domain contracts, technical implementation, source revision, tests, and claims about what currently works. A StoryBuilder link or narrative record does not create a runtime dependency.
+
+## Visitor journey proposal
+
+The following is a proposed authored journey, not a description of a currently deployed cinematic.
+
+1. **Threshold — enter the Workshop.** Establish the Workshop Moniker and the feeling of arriving at a working creative institution. Explain the visitor's problem: capabilities are powerful but difficult to understand and compose when their ownership and contracts are hidden.
+2. **Orientation — discover the studios.** Enter the Workshop floor and encounter distinct workstations. Cosmos Studio represents celestial-system authoring; The Forge represents finite-state-machine authoring; Warehouse Studio demonstrates a bounded logistics operation. Each station retains its own domain identity and evidence.
+3. **Composition — turn capabilities into an Experience.** The intended central journey is to inspect a capability's owner, exact identity/version, provider declaration, dependencies, required capabilities, trust policy, and presentation contract; resolve a candidate composition; inspect deterministic ordering and arbitration; then review the resulting candidate.
+4. **Preview — enter the result.** Show an isolated candidate preview and its provenance. Experiments must not silently mutate the creator's baseline. Adoption is an explicit creator action.
+5. **Proof — inspect the machinery.** Expose source, tests, exact revision, and workflow evidence beside each claim. Distinguish working interaction, deterministic fixture, reference contract, proposed contract evolution, and planned integration.
+6. **Handoff — choose the next door.** Return to the Workshop atlas or enter a relevant domain/host destination. Navigation is not a dependency edge.
+
+The primary interaction should remain a **domain-specific diegetic workbench / direct-manipulation environment**, not an imposed generic FPS or point-and-click RPG controller. StoryBuilder may refine the narrative framing and canonical placement without changing that technical ownership.
+
+## What exists today
+
+### Workshop shell and studios
+
+- `index.html` contains a 2D Workshop prototype with Cosmos Studio and The Forge.
+- `warehouse-studio.html` is a separate playable browser exhibit.
+- `creator-workspace.html` and `diegetic-composition.js` provide a Creator's Floor prototype and reference composition core.
+- `hermit.html`, `hermit-core.js`, and related tests provide a bounded Hermit browser reference/playground.
+
+The current index is not yet a unified cinematic or an explorable 3D Workshop. It does not yet guide a visitor through one end-to-end capability-composition journey.
+
+### Composition and authority
+
+Workshop's documented responsibility is discovery, workspace composition, authoring sessions, pre-arbitration, review surfaces, experiment isolation, revision/adoption, and prepared-composition generation.
+
+The current `diegetic-composition.js` is a JavaScript reference core and test surface. It validates resolved provider declarations, typed ports, trust, creator-approved connections, provenance, stale proposals, and unload cleanup. It is **not** a compiled MicroBundleDomain/FSM_COS adapter, and the Creator's Floor still uses local fixtures.
+
+The MicroBundleDomain lifecycle currently exposes declared dependency requests, `Load(IMicroBundleLoadContext)`, and `Arbitrate(IMicroBundleArbitrationContext, int roundIndex)`. The current load context does not provide dynamic dependency requests or loaded capability interfaces; the arbitration context does not yet provide a first-class proposal/accept/reject protocol or conflict-resolution record. These are contract-evolution requirements, not implemented Workshop features. Workshop must consume the shared contracts rather than duplicate their types or invent a competing lifecycle.
+
+### Warehouse Studio proof
+
+The manual-shift browser model is deterministic and starts with one employee, one truck, two pallets, and six identified packages. It supports manual unload, hand sorting, mis-sort correction, outbound staging, shortest-path routing, tile-by-tile worker movement, carried-payload presentation, and a serial FIFO task queue with stable IDs and task ownership.
+
+The browser simulation is not live DataWarehouse-backed. The separate .NET 10 adapter exercise proves a narrow DataWarehouse storage boundary (domain-ID/handle mapping, dirty tracking, generation-checked reuse, capacity growth, deletion, and disposal); it does not make DataWarehouse the owner of logistics rules or prove the browser is using that adapter.
+
+## Ownership boundaries
+
+| Concern | Authority |
+|---|---|
+| Shared story, canon, destination identity, scene/beat grammar, continuity and visitor wayfinding | StoryBuilder |
+| Workshop authoring environment, workspace composition, candidate review, experiment isolation and adoption | Workshop |
+| MicroBundle lifecycle and shared composition contracts | MicroBundleDomain / FSM_COS, within their actual contracts |
+| Artifact identity, storage and retrieval | MicroBundleRepository |
+| FSM semantics and execution | FSM_API / FSM_Execution |
+| Physics and material behavior | Physics |
+| Semantic interaction and presentation contracts | GUI |
+| Rendering and visualization | Renderer / Visualize |
+| Host identity, permissions, device access and runtime presentation | The relevant host |
+| Build/test, policy and governed Pages evidence | CiAi and repository-owned workflows |
+
+A link between destinations is visitor navigation, not proof of a package dependency or runtime integration.
+
+## Evidence and publication status
+
+- **Last confirmed Pages deployment:** workflow [#99](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/47266254010), exact source `8cd463077afd6896933b42fa9ecf80da78b4fb1b`. This verifies that historical artifact and deployment, not the later timer correction or current source.
+- **Current source candidate:** `ce33bb625bb14c41959dc546f55fb5962dbef196`.
+- **Current Pages workflow:** run [#106](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/47998515660) is pending at the time of this handoff. It includes the Warehouse timer cleanup regression tests and .NET adapter exercise.
+- **Publication gate:** the Pages workflow now builds on pushes and pull requests, but public deployment requires an explicit `workflow_dispatch` with `deploy=true`. The input defaults to false. No deployment is requested by this handoff.
+
+The current candidate is not represented as a fresh public deployment. A successful build/artifact is not a deployment, and a deployment is not independent browser acceptance.
+
+## Proposed cinematic beats
+
+StoryBuilder may author the actual scene, voice, timing, canon and transition. This outline is a technical handoff, not a canonical scene record:
+
+| Beat | Purpose | Technical truth to preserve |
+|---|---|---|
+| Arrival | Establish a working creative institution | Current Moniker is a linked asset, not proof of an immersive host |
+| Purpose | Explain why capability composition matters | Workshop's authoring role is implemented as an architectural direction; the complete end-to-end composition journey is not yet live |
+| Composition | Reveal tools, capabilities and ownership | Reference prototype/local fixtures must be labelled; no live MicroBundleDomain/FSM_COS browser composition claim |
+| Proof | Demonstrate a real bounded operation | Use Warehouse manual-shift interactions and exact test/workflow evidence; separate the DataWarehouse adapter proof |
+| Handoff | Give the visitor control | Skip/replay, silent-first captions, reduced-motion behavior, keyboard access and a clear return path |
+
+No audible playback should begin without a user gesture. The experience should remain understandable without audio and usable without motion.
+
+## Next engineering gates
+
+1. Replace the disconnected studio tabs and separate entry points with a coherent Workshop visitor journey while preserving each studio's domain identity.
+2. Build one source-backed capability-composition journey using the actual shared contracts: exact bundle identity/version, declared providers, dependency closure, host trust/capability checks, deterministic arbitration, provenance, and reviewable output.
+3. Keep candidate composition and creator adoption separate; demonstrate isolation and revision provenance.
+4. Add a repository-owned destination declaration only after StoryBuilder confirms the canonical destination identity and schema.
+5. Add the repository-specific cinematic and accessible handoff after the story beats and destination placement are coordinated.
+6. Keep the Warehouse progression separate: forklift, multiple employees, parallel scheduling, capacity-aware automation, five facility classes, and balanced scoring remain future work.
+
+## Explicit non-goals and safeguards
+
+- No duplicated capability registry or competing MicroBundle lifecycle.
+- No claim that navigation links are dependency edges.
+- No claim that browser fixtures are production runtime integrations.
+- No claim that a Pages build or artifact upload is a public deployment.
+- No autonomous deployment, release, package publication, merge, branch deletion, or `master` update.
