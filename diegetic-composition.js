@@ -102,6 +102,37 @@
           connections: Array.from(connections.values()).map(clone)
         });
       },
+      createCandidateSnapshot(outputKind) {
+        const kind = text(outputKind, "Candidate output kind");
+        if (kind !== "experience" && kind !== "microbundle") {
+          throw new Error("Candidate output kind must be experience or microbundle.");
+        }
+        if (bundles.size === 0) throw new Error("Cannot prepare a candidate without at least one loaded MicroBundle.");
+        if (proposals.size > 0) throw new Error("Pending connection proposals must be approved or rejected before candidate preparation.");
+
+        const orderedBundles = Array.from(bundles.values());
+        const sequenceByBundle = new Map(orderedBundles.map((bundle, index) => [bundle.id, index + 1]));
+        const sequence = orderedBundles.map((bundle, index) => ({
+          order: index + 1,
+          bundleId: bundle.id,
+          version: bundle.version
+        }));
+        const orderedStations = Array.from(stations.values()).map((station, index) => ({
+          ...clone(station),
+          stationOrder: index + 1,
+          bundleOrder: sequenceByBundle.get(station.source.id)
+        }));
+
+        return freeze({
+          schema: { id: "workshop.composition-candidate", version: "1" },
+          outputKind: kind,
+          workspace: { id: workspaceId, creatorId, revision },
+          compositionSequence: sequence,
+          bundles: orderedBundles.map(clone),
+          stations: orderedStations,
+          approvedConnections: Array.from(connections.values()).map(clone)
+        });
+      },
       loadBundle(bundleInput) {
         const bundle = identity(bundleInput, "MicroBundle");
         const publisherId = text(bundleInput.publisherId, "Publisher identity");
