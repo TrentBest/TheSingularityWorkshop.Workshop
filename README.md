@@ -84,3 +84,8 @@ The development branch is the active source branch. The first milestone is to tu
 - [Architectural foundation](docs/FOUNDATION.md)
 - [MicroBundle tooling integration study](docs/CONTRACT_INTEGRATION.md)
 - [Editor-time MicroBundle arbitration](docs/EDITOR_TIME_ARBITRATION.md)
+
+
+## Repository identity and the foundational MicroBundle proof
+
+This repository is the canonical **Workshop authoring Experience**. The similarly named [TrentBest/Workshop](https://github.com/TrentBest/Workshop) repository is not a second authoring Experience: it is a separate, narrow .NET MicroBundle identity and artifact-to-FSM_COS composition proof (BundleId 2110). Its current value is architectural evidence for the MicroBundle artifact boundary, not a replacement for this repository's studios, workspace, authoring, review, and adoption responsibilities. The two repositories are not currently a runtime dependency of one another. Keep this distinction explicit; do not describe the short-name repository as the canonical Workshop product or claim its composition proof completes this Experience's publication/activation path. Any future consolidation of its package source/tests into this repository must preserve the independent package identity and exact integration evidence before the short-name repository is retired.
