@@ -12,14 +12,16 @@ The current MicroBundleDomain development branch exposes two complementary surfa
 |---|---|---|
 | Runtime identity and capability | `MicroBundleDescriptor` | Identify a capability and inspect its declared dependencies and providers |
 | Executable lifecycle | `IMicroBundle` | Load a capability and participate in host-driven arbitration |
-| Load context | `IMicroBundleLoadContext` | Read runtime identity and request configuration bytes |
+| Load context | `IMicroBundleLoadContext` | Read runtime identity and request configuration bytes during `Load` |
+| Optional provider preparation | `IMicroBundlePreparable`, `IMicroBundlePreparationContext` | Inspect exact version-pinned provider declarations and acquire typed host-resolved handles before `Load` |
+| Provider resolver | `IMicroBundleProviderResolver` | Let the host resolve a declared provider reference to a requested CLR capability type |
 | Arbitration context | `IMicroBundleArbitrationContext` | Inspect the participating bundles and opaque host Experience context |
 | Editor description | `MicroBundleDefinition` | Inspect a capability's configurable structure without executing it |
 | Editable fields | `MicroBundleField` | Inspect semantic field kinds: String, Integer, Float, Boolean, Object |
 | Stable parameter identity | `MicroBundleField.ParameterId` | Address an authored parameter independently of its display name or nesting path |
 | Field authoring | `MicroBundleFieldBuilder` | Construct fields with explicit IDs, defaults, numeric ranges, and nested children |
 
-The descriptor's provider IDs are intentionally opaque. MicroBundleDomain does not decide what a provider means or how a host manifests it.
+The descriptor's provider IDs are intentionally opaque. MicroBundleDomain does not decide what a provider means or how a host manifests it. The development branch also includes an optional preparation seam: after the host resolves and validates the complete dependency closure, it can call each `IMicroBundlePreparable` bundle once in deterministic bundle-ID order before any `Load` call. The preparation context exposes a deterministic snapshot of exact version-pinned provider declarations; the host-supplied `IMicroBundleProviderResolver` resolves a matching reference to a typed capability handle. This does not add GUI-specific types, a global service locator, dynamic dependency requests, or a tool-contribution schema.
 
 A definition's fields describe configuration; they are not, by themselves, a complete tool contribution or UI layout contract. Field names are human-readable labels, not stable identities. Development source adds optional author-assigned `ParameterId` values and `HasStableParameterIds` on the definition. IDs must be explicitly assigned by the capability author, remain unchanged when a field is renamed or moved, and be unique across the complete nested definition. Workshop must not manufacture IDs from names, paths, or array positions.
 
@@ -76,14 +78,17 @@ The lifecycle has two distinct phases.
 
 ### Load-time preparation
 
-The inspected `IMicroBundle` exposes a declared `Dependencies` request list and `Load(IMicroBundleLoadContext)`. The current load context exposes `RuntimeId` and configuration lookup only; it does not expose the participating bundle list, a method for requesting additional bundles dynamically, or a way to obtain a loaded dependency's domain capability interface.
+The current lifecycle has a declared `Dependencies` request list and `Load(IMicroBundleLoadContext)`. The load context exposes runtime identity and configuration lookup; it does not expose dynamic dependency requests or a bundle-list/capability lookup API.
 
-Therefore:
+A separate optional preparation lifecycle now covers one narrower, useful case:
 
-- Declared dependencies must be resolved by the host before dependent bundles load.
-- A MicroBundle's Load method may initialize its capability and prepare candidate domain definitions using the capabilities and configuration already supplied to it.
-- Workshop's intended experience of discovering/requesting additional MicroBundles during Load requires an additive host-mediated request contract. A bundle must not fetch artifacts directly or mutate the host's dependency closure on its own.
-- If Load needs to inspect the existing composition, that also requires a supported context/API addition; it is not exposed by the current load context.
+- The host first resolves and validates the complete declared dependency closure.
+- Before calling any bundle's `Load`, the host invokes each `IMicroBundlePreparable.Prepare(IMicroBundlePreparationContext)` once, in deterministic bundle-ID order.
+- The preparation context exposes exact version-pinned provider declarations from that resolved closure. A bundle can request a typed handle through the context; the host-owned `IMicroBundleProviderResolver` performs the resolution.
+- Preparation is for validation and acquiring typed handles. It must not perform irreversible external side effects. Bundles that do not implement `IMicroBundlePreparable` remain compatible.
+- This does not let a bundle add dependencies dynamically, access arbitrary loaded bundle instances, retrieve artifacts, or bypass the host's resolver.
+
+Workshop must therefore distinguish declared dependency closure from typed provider preparation. The desired dynamic dependency/discovery flow still requires an additive host-mediated contract. A bundle must not fetch artifacts directly or mutate the host's dependency closure on its own.
 
 ### Editor-time arbitration
 
@@ -147,6 +152,6 @@ The visual metaphor (including ingots, bins, tables, globes, and spatial panels)
 
 ## 9. Evidence and implementation boundary
 
-This integration study was checked against the `development` branch source for `TheSingularityWorkshop.MicroBundleDomain.csproj`, `MicroBundleDefinition.cs`, `MicroBundleFieldBuilder.cs`, `MicroBundleDescriptor.cs`, `IMicroBundle.cs`, `IMicroBundleLoadContext.cs`, and `IMicroBundleArbitrationContext.cs`, plus its getting-started documentation. The project target and parameter-identity contract are branch-specific and should be rechecked when the dependency evolves. Published package metadata was checked against the TheSingularityWorkshop NuGet profile on 2026-11-19.
+This integration study was checked against the `development` branch source and documentation for `TheSingularityWorkshop.MicroBundleDomain.csproj`, `MicroBundleDefinition.cs`, `MicroBundleFieldBuilder.cs`, `MicroBundleDescriptor.cs`, `IMicroBundle.cs`, `IMicroBundleLoadContext.cs`, `IMicroBundleArbitrationContext.cs`, `IMicroBundlePreparable`, `IMicroBundlePreparationContext`, `IMicroBundleProviderResolver`, and `docs/PROVIDER_PREPARATION.md`. The project target and parameter-identity contract are branch-specific and should be rechecked when the dependency evolves. Published package metadata was checked against the TheSingularityWorkshop NuGet profile on 2026-11-19.
 
 It is a Workshop integration plan, not a claim that a live adapter, runtime tool registry, dynamic dependency loader, proposal negotiation engine, astronomy engine, FSM Forge, permission service, or publication service already exists.
