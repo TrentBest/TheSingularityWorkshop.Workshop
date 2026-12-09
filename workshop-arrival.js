@@ -144,15 +144,24 @@ function initializeWorkshopArrival() {
 
   const sequence = createWorkshopArrivalSequence();
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  const siblings = Array.from(document.body.children).filter(element => element !== overlay && element !== style);
+  const siblings = Array.from(document.body.children).filter(element => element !== overlay && element !== style).map(element => ({
+    element,
+    inert: element.inert,
+    ariaHidden: element.getAttribute("aria-hidden")
+  }));
   let timer = null;
   let paused = false;
 
   function setBackgroundInert(inert) {
-    siblings.forEach(element => {
-      element.inert = inert;
-      if (inert) element.setAttribute("aria-hidden", "true");
-      else element.removeAttribute("aria-hidden");
+    siblings.forEach(state => {
+      if (inert) {
+        state.element.inert = true;
+        state.element.setAttribute("aria-hidden", "true");
+        return;
+      }
+      state.element.inert = state.inert;
+      if (state.ariaHidden === null) state.element.removeAttribute("aria-hidden");
+      else state.element.setAttribute("aria-hidden", state.ariaHidden);
     });
   }
   function render() {
@@ -172,6 +181,7 @@ function initializeWorkshopArrival() {
   }
   function close() {
     stopTimer();
+    sequence.skip();
     overlay.hidden = true;
     setBackgroundInert(false);
     try { sessionStorage.setItem("workshop-arrival-seen", "1"); } catch {}
@@ -184,7 +194,7 @@ function initializeWorkshopArrival() {
       sequence.advance();
       render();
       schedule();
-    }, 4500);
+    }, 5500);
   }
   function open() {
     sequence.reset();
