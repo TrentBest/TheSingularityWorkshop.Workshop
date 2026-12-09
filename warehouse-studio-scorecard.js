@@ -120,7 +120,11 @@ export function scoreFacilitySet(results) {
   assert(Array.isArray(results), "Facility score results must be an array.");
   const byClass = new Map();
   for (const result of results) {
-    assert(result && CLASS_ORDER.includes(result.facilityClass), "Every result needs a supported facility class.");
+    assert(result && result.schema === "workshop.warehouse.facility-score.v1",
+      "Every result must be a Workshop facility scorecard.");
+    assert(CLASS_ORDER.includes(result.facilityClass), "Every result needs a supported facility class.");
+    assert(typeof result.score === "number" && Number.isFinite(result.score) &&
+      result.score >= 0 && result.score <= 100, "Facility score must be between 0 and 100.");
     assert(!byClass.has(result.facilityClass), "Duplicate facility class: " + result.facilityClass);
     byClass.set(result.facilityClass, result);
   }
