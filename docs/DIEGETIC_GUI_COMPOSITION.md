@@ -83,7 +83,7 @@ This keeps the diegetic world expressive without making an animation the source 
 
 ## How this relates to current composition contracts
 
-The current Workshop integration study records the verified MicroBundleDomain surfaces: descriptor/provider identity, `IMicroBundle`, load context, arbitration context, definitions, fields, and stable parameter IDs. Provider IDs are opaque. Current Workshop has no compiled .NET adapter, and the existing HTML is a prototype.
+The current Workshop integration study records the verified MicroBundleDomain surfaces: descriptor/provider identity, `IMicroBundle`, load context, arbitration context, definitions, fields, and stable parameter IDs. Provider IDs are opaque. Workshop has a separate compiled zeroth-bundle identity anchor under `foundation/zeroth-microbundle/`, but it is not an editor/tool-contribution adapter. The Creator's Floor HTML remains a browser prototype.
 
 FSM_COS resolves and loads the declared dependency graph, invokes each bundle's load entry point once, runs bounded editor-time arbitration, and exposes typed bundle lookup after composition. The current load context does not provide dynamic dependency requests or typed access to another bundle during `Load`. Workshop must consume these contracts and coordinate any required additive evolution with their owners; it must not invent a competing MicroBundle lifecycle.
 
