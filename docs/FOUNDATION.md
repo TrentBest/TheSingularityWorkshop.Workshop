@@ -24,40 +24,46 @@ A MicroBundle may contribute a specialized station or generic editor surface. Wo
 
 ## 3. Editor-time MicroBundle pre-arbitration
 
-MicroBundles do not merely supply panels or libraries. They participate in constructing and negotiating the domain environment before the Experience is launched.
+MicroBundles participate in constructing and negotiating the domain environment before an Experience is launched. The host owns the lifecycle and must keep dependency resolution, provider acquisition, loading, and arbitration as distinct phases.
 
-The lifecycle has two distinct moments:
+### Verified lifecycle contract
 
-1. **Load-time preparation (initial pre-arbitration).** The composition host resolves and materializes the required MicroBundles, then invokes each bundle's `Load` lifecycle once for that composition instance. Bundles establish their editor-time capabilities and prepare candidate definitions using supported domain operations. The target Workshop experience also allows a bundle to request additional capabilities through the host while loading; this must be host-mediated, version-pinned, and governed by repository/trust policy. Because Load is once-only, the contract must define how a request is fulfilled without invoking the requesting bundle's Load again.
-2. **Editor-time arbitration.** Once the candidate composition is prepared, the host invokes each bundle's `Arbitrate` method in the explicit deterministic sequence defined by the resolved composition plan. Each bundle inspects the participating composition and contributes domain-specific interactions. The host repeats rounds while changes require further arbitration, subject to convergence and safety limits.
+The current MicroBundleDomain `development` contract supports this sequence:
 
-The distinction matters. A bundle can prepare candidate definitions during Load, and an earlier bundle in the arbitration sequence can see those definitions in the first arbitration round. Thus Elements can arbitrate before Magic and still recognize magical elements that Magic prepared during loading.
+1. **Resolve the declared dependency closure.** The host resolves and validates the complete, version-pinned `Dependencies` closure before preparing or loading bundles. Dynamic dependency additions during `Load` are not part of the current contract.
+2. **Prepare typed providers (optional).** Before any bundle is loaded, the host invokes each bundle implementing `IMicroBundlePreparable` exactly once, in deterministic bundle-ID order. Its `IMicroBundlePreparationContext` exposes the resolved closure's exact version-pinned provider declarations. The host-owned `IMicroBundleProviderResolver` resolves a declared provider reference to a requested typed capability handle. Bundles that do not implement the optional interface remain compatible.
+3. **Load each bundle once.** The host calls `Load(IMicroBundleLoadContext)`. The load context exposes runtime identity and configuration lookup; it does not expose the loaded-bundle collection or a dynamic dependency-request operation.
+4. **Run editor-time arbitration.** The host invokes `Arbitrate(IMicroBundleArbitrationContext, int roundIndex)` in its explicit deterministic sequence and repeats only while a bundle reports that another round is needed, subject to host-owned bounds and convergence policy. The current Boolean changed/not-changed result is not a first-class proposal/accept/reject/conflict-resolution record.
+
+Preparation is a bounded capability-acquisition seam, not permission for irreversible external side effects. It does not add arbitrary loaded-bundle access, dynamic dependency discovery, or a GUI/tool-contribution schema. These APIs are present on MicroBundleDomain `development`; they are not proven to exist in the currently published NuGet package. Workshop has no compiled adapter and must not claim production integration.
+
+### Workshop's intended authoring behavior
+
+Workshop's target experience is richer than the current shared lifecycle contract. It intends to let domain-owned tools prepare candidate definitions, inspect compatible contributions, and negotiate changes through explicit proposals. The eventual host should preserve creator approval, source ownership, provenance, deterministic ordering, idempotence, bounded convergence, and safe failure.
+
+The distinction matters: the current provider-preparation interface can supply typed handles for providers already declared in the resolved dependency closure. It cannot make an undeclared dependency appear, and the current arbitration API does not itself persist creator decisions or conflict records. Those are contract-evolution and Workshop-integration requirements, not implemented behavior.
 
 ### Example: Magic, Elements, Weapons, and Physics
 
+The following is a **target-domain illustration**, not a claim that the current MicroBundle lifecycle can dynamically add dependencies or execute this negotiation today.
+
 When a creator adds Magic to an Experience that already contains Weapons:
 
-- Magic ensures the Elements capability is present and uses Elements' own operations to prepare Water, Air, Earth, Fire, Spirit, and Darkness as fictional element definitions, preserving the familiar element set.
-- Magic recognizes compatible weapon definitions such as swords or scimitars and offers derived candidates: flaming, ice, and stone swords. A stone effect can carry a game rule such as temporary petrification until the wielder reaches full mastery.
-- Elements sees the prepared magical definitions during arbitration and can contribute its own semantics.
-- Weapons can recognize the Magic composition and contribute its own optional behavior—for example, its creator's singing-sword interaction.
-- Physics can inspect mesh/material evidence and contribute material semantics: leather, copper, bronze, steel, and their modeled interactions. It may determine, under its declared physical model, that a steel blade shears through a bronze blade without the Experience creator writing a bespoke Weapons-to-Physics integration.
+- The composition plan must already include the declared Elements dependency before preparation. Magic may then use a host-resolved Elements provider to prepare Water, Air, Earth, Fire, Spirit, and Darkness as fictional element definitions, preserving the familiar element set.
+- Magic can recognize compatible weapon definitions such as swords or scimitars and stage derived candidates: flaming, ice, and stone swords. A stone effect can carry a game rule such as temporary petrification until the wielder reaches full mastery.
+- Elements can contribute its own semantics to the prepared candidate during the host's arbitration phase.
+- Weapons can recognize the declared Magic composition and contribute its own optional behavior—for example, its creator's singing-sword interaction.
+- Physics can inspect mesh/material evidence and contribute material semantics: leather, copper, bronze, and steel. It may determine, under its declared physical model, that a steel blade shears through a bronze blade without the Experience creator writing a bespoke Weapons-to-Physics integration.
 
 Recognition must be evidence-based. Names and material labels are clues, not infallible truth. Ambiguous identification should expose evidence or request creator confirmation. Domain bundles own their rules and may decline proposed changes that violate their invariants.
 
 ### Arbitration is negotiated and repeatable
 
-Cross-bundle contributions must be staged proposals, not invisible writes into another bundle's authored baseline. The affected domain owner must be able to accept, reject, constrain, or supersede a proposal. The host records outcomes and provenance. Rejection is a valid result.
+Cross-bundle contributions must ultimately be staged proposals, not invisible writes into another bundle's authored baseline. The affected domain owner should be able to accept, reject, constrain, or supersede a proposal, with the host recording outcomes and provenance. This is the intended Workshop authoring model; it is not supplied by the current Boolean arbitration result alone.
 
-Arbitration must be deterministic, idempotent, bounded, and convergent. A bundle must not reapply the same contribution forever. The host must diagnose conflicts and stop safely when a composition does not converge.
+Arbitration should be deterministic, idempotent, bounded, and convergent. A bundle must not reapply the same contribution forever. The host must diagnose conflicts and stop safely when a composition does not converge. Until the shared contract supports these outcomes, Workshop must not present them as completed MicroBundleDomain behavior.
 
-### Current contract boundary
-
-The inspected MicroBundleDomain development contract provides declared dependency requests, `Load(IMicroBundleLoadContext)`, and `Arbitrate(IMicroBundleArbitrationContext, int roundIndex)`. The arbitration context exposes participating bundles, and the Boolean arbitration result indicates whether another round is required.
-
-The current load context exposes runtime identity and configuration lookup only; it does not expose the bundle collection, a dynamic dependency-request operation, or a way to obtain a loaded dependency's domain capability interface. The current arbitration context does not define a first-class proposal/accept/reject protocol or conflict-resolution record. Those are explicit contract-evolution requirements, not implemented Workshop features. Dynamic dependency requests must also define once-only fulfillment/continuation semantics, cycle handling, version conflicts, and deterministic ordering. Workshop must not duplicate MicroBundleDomain types or invent a competing lifecycle.
-
-See [Editor-time MicroBundle Arbitration](EDITOR_TIME_ARBITRATION.md) for the full lifecycle, worked example, contract gaps, manifest sequence, configuration, prepared artifact, and acceptance criteria.
+See [Editor-time MicroBundle Arbitration](EDITOR_TIME_ARBITRATION.md) for the lifecycle, worked example, contract gaps, manifest sequence, configuration, prepared artifact, and acceptance criteria.
 
 ## 4. Cosmos Studio
 
