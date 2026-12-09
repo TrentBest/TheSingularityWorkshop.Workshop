@@ -1,0 +1,105 @@
+name: Zeroth MicroBundle foundation validation
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "foundation/zeroth-microbundle/**"
+      - ".github/workflows/foundation-validation.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "foundation/zeroth-microbundle/**"
+      - ".github/workflows/foundation-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workshop-foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-integration:
+    name: .NET 10 source integration and artifact composition
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out canonical Workshop
+        uses: actions/checkout@v7
+
+      - name: Check out FSM_COS development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_COS
+          ref: development
+          path: TheSingularityWorkshop.FSM_COS
+
+      - name: Check out FSM_API development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: FSM_API
+
+      - name: Check out FSM_UserIO development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/FSM_UserIO
+          ref: development
+          path: FSM_UserIO
+
+      - name: Check out MicroBundleDomain development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleDomain
+
+      - name: Check out MicroBundleRepository development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleRepository
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleRepository
+
+      - name: Check out FSM_REST development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_REST
+          ref: development
+          path: TheSingularityWorkshop.FSM_REST
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore, build, and test against development source
+        run: dotnet test foundation/zeroth-microbundle/tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true
+
+  published-package-consumer:
+    name: .NET 10 published-package consumer and package identity
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out canonical Workshop
+        uses: actions/checkout@v7
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build against published dependency packages
+        run: dotnet build foundation/zeroth-microbundle/TheSingularityWorkshop.Workshop.csproj --configuration Release
+
+      - name: Pack the unchanged package identity without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/workshop-packages"
+          dotnet pack foundation/zeroth-microbundle/TheSingularityWorkshop.Workshop.csproj --configuration Release --no-build --output "$output"
+          package="$output/TheSingularityWorkshop.Workshop.0.1.0-alpha.1.nupkg"
+          test -s "$package"
+          unzip -p "$package" '*.nuspec' | grep -F '<id>TheSingularityWorkshop.Workshop</id>'
+          unzip -p "$package" '*.nuspec' | grep -F '<version>0.1.0-alpha.1</version>'
