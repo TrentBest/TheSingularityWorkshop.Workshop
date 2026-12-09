@@ -121,12 +121,12 @@ No audible playback should begin without a user gesture. The experience should r
 - No claim that navigation links are dependency edges.
 - No claim that browser fixtures are production runtime integrations.
 - No claim that a Pages build or artifact upload is a public deployment.
-- No autonomous deployment, release, package publication, merge, branch deletion, or `master` update.
+- No deployment has been initiated yet. The owner has authorized a future explicit `workflow_dispatch` with `deploy=true` once the visitor experience is ready; package publication, merge, branch deletion, and `master` mutation remain separate gates.
 
 
 ## Zeroth MicroBundle consolidation checkpoint
 
-The zeroth MicroBundle source and its original xUnit integration tests have been copied from the short-name `TrentBest/Workshop` repository into `foundation/zeroth-microbundle/` on this repository's `development` branch. The migration preserves PackageId `TheSingularityWorkshop.Workshop`, NuGet package version `0.1.0-alpha.1`, descriptor BundleId `2110` / version `1.0.0`, provider `the-singularity-workshop`, and the original test coverage for FSM_COS composition and repository/REST artifact round-trip.
+The zeroth MicroBundle source and its original xUnit integration tests have been copied from the short-name `TrentBest/Workshop` repository into `foundation/zeroth-microbundle/` on this repository's `development` branch. The [migration provenance record](../foundation/zeroth-microbundle/MIGRATION.md) maps original blob identities to their canonical paths and lists remaining retirement gates. The migration preserves PackageId `TheSingularityWorkshop.Workshop`, NuGet package version `0.1.0-alpha.1`, descriptor BundleId `2110` / version `1.0.0`, provider `the-singularity-workshop`, and the original test coverage for FSM_COS composition and repository/REST artifact round-trip.
 
 A separate [foundation validation workflow](../.github/workflows/foundation-validation.yml) now defines two non-publishing gates: development-source integration and published-package consumer/identity validation. These checks must pass on the exact consolidated revision before this migration is considered complete. The short-name repository remains intact; no branch retirement, package publication, Pages deployment, or `master` mutation is part of this checkpoint.
 
@@ -134,5 +134,5 @@ A separate [foundation validation workflow](../.github/workflows/foundation-vali
 ### Zeroth MicroBundle consolidation — verification results
 
 - Source and original xUnit tests are staged at `foundation/zeroth-microbundle/`; the dedicated [foundation validation run #3](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48249533835) passed both jobs on exact source `b8006b970e9c025c0b20af359b9b400f554eab1b`: development-source integration passed **10/10 tests**, including local artifact persistence, deterministic REST transport read-back, materialization, and FSM_COS RuntimeAssembly composition; the published-package consumer build passed with zero warnings/errors, and the produced package retained `TheSingularityWorkshop.Workshop` / `0.1.0-alpha.1`. No package was published.
-- The latest site/documentation source `c9a57b4bdbf9618e5f4ff08db834d727dcdea673` passed [Pages artifact workflow #163](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48249726103), including Node tests, local references, Warehouse Studio/DataWarehouse adapter exercise, assembly and artifact upload. Deployment was skipped.
+- The latest site/documentation source `d56f3ccac7083975f6e9743f393e88cef3e60724` passed [Pages artifact workflow #165](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48249940246), including Node tests, local references, Warehouse Studio/DataWarehouse adapter exercise, assembly and artifact upload. Deployment was skipped.
 - The original short-name repository remains intact as historical source; no branch deletion, merge, release, deployment, or `master` mutation occurred. Its history/evidence reconciliation and the remaining package/artifact gates are still required before retirement.
