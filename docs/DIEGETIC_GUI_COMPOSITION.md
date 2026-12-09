@@ -104,6 +104,8 @@ The JavaScript reference core now tracks shells, proposals, and approval receipt
 
 It is **not creator authentication or a production security boundary**. The `creatorId` passed to `approve` is an identity assertion supplied by its caller. A production Workshop host must authenticate the creator and verify that the creator is authorized for the exact workspace/action before it calls the approval operation. Provider code must never be allowed to mint creator approvals. The host must then enforce the returned authorization at the capability invocation boundary.
 
+Connection proposals are bound to the exact workspace revision. If another accepted workspace mutation advances that revision, the proposal can no longer be approved, but the creator can still explicitly reject the stale pending proposal so candidate preparation cannot become permanently blocked. Approving one proposal advances the revision and invalidates sibling proposals from the prior snapshot; the host clears those superseded proposals together with the UI's matching pending list. Candidate preparation remains fail-closed while any pending proposal remains.
+
 The in-memory receipt is intentionally tied to this core instance and is not a portable proof. A distributed or persistent approval flow needs host-issued, integrity-protected receipts (or authoritative server-side approval state), with audience/workspace binding, action and revision binding, expiry, and replay prevention. The host—not Hermit's presentation layer—owns that trust decision.
 
 ## Hermit and the workforce
