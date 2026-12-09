@@ -8,29 +8,24 @@
 |---|---|---|
 | development | Active canonical Workshop implementation | Keep |
 | master | Published baseline / immutable release state | Keep unchanged |
-| feat/workshop-microbundle-publisher | Draft publisher-contract implementation | Reconcile before owner deletion |
+| feat/workshop-microbundle-publisher | Superseded draft publisher-contract implementation | Candidate for owner cleanup after review |
 
-The extra branch compares against development at f684369d99f749dc9f7d92e047f552ffdc11ec02 as **13 commits ahead / 303 behind**, status diverged.
+The extra branch compares against development at 88bafc0e104b7699d24fc6fd4b1bfce9d4409d41 as **13 commits ahead / 315 behind**, status diverged.
 
-## Open PR blocker
+## Open PR and policy blocker
 
-[PR #1 — docs: establish Workshop MicroBundle publisher integration contract](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/pull/1) is open and draft. It targets master, not development, and its head is b8a2aab7adc3bd8d79f8473fc4b4d52235b3685f. Current branch inventory: development (f684369), feat/workshop-microbundle-publisher (b8a2aab), and master (cf5eea7).
+[PR #1 — docs: establish Workshop MicroBundle publisher integration contract](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/pull/1) remains open and draft. It targets master, not development, and its head is b8a2aab7adc3bd8d79f8473fc4b4d52235b3685f. Current branch inventory: development (88bafc0), feat/workshop-microbundle-publisher (b8a2aab), and master (cf5eea7).
 
-The branch contains unique work (473 additions across eight files):
+The branch contains 13 commits and 473 additions across eight files. Its functional publisher contract and tests have now been superseded on development by [foundation/publishing/](../foundation/publishing/README.md), which uses MicroBundleRepository's canonical MicroBundleArtifactIdentity and RestMicroBundleRepository.PutAsync path. The replacement returns the canonical MicroBundleIdentityBinding, verifies exact artifact read-back, uses a host-provided credential interface, disables redirects in its production HTTP transport, rejects concurrent attempts, and treats cancellation after dispatch as indeterminate. The branch's duplicate WorkshopMicroBundleIdentity / WorkshopArtifact identity model was intentionally not ported.
 
-- src/TheSingularityWorkshop.Workshop.Publishing/PublishingContracts.cs and its project;
-- publishing contract tests;
-- publisher integration documentation;
-- Directory.Build.props and a build/test workflow.
+The branch's old build workflow is superseded by .github/workflows/foundation-validation.yml. Its useful authority/security requirements are reflected in foundation/publishing/README.md and this handoff. The original PR, branch, and commit history remain available as audit evidence.
 
-This work is not safe to discard without review. The PR body itself records unfinished gates: concrete OS secret-store provider, CLI process adapter, bounded/redacted process handling, repository read-back verification, editor candidate validator, immutable Experience manifest writer, and controlled end-to-end repository integration. The PR body also says latest validation is pending/unverified.
+[Foundation validation run #18](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48256862234) passed both source-integration suites (10/10 zeroth-bundle tests and 10/10 publisher tests) plus the published-package consumer/payload gate.
 
-## Review result and owner action
+[Sith policy run #79](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48262149009) correctly failed closed because three persistent branches remain instead of exactly development and master.
 
-The functional publisher contract has now been superseded on development by [foundation/publishing/](../foundation/publishing/README.md), which uses MicroBundleRepository's canonical MicroBundleArtifactIdentity and RestMicroBundleRepository.PutAsync path. It returns the canonical MicroBundleIdentityBinding, verifies exact artifact read-back through the repository adapter, uses a host-provided credential interface, disables redirects in its production HTTP transport, rejects concurrent attempts, and reports cancellation after dispatch as indeterminate. It does not carry forward the branch's duplicate WorkshopMicroBundleIdentity / WorkshopArtifact identity model.
-
-[Foundation validation run #18](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48256862234) passed both source-integration suites (10/10 zeroth-bundle tests and 10/10 publisher tests) plus the unchanged published-package consumer/payload gate. The branch's old build workflow is superseded by .github/workflows/foundation-validation.yml; its project-specific publishing README and current handoff document the retained authority/security boundaries. The old branch's commits and PR remain preserved as review evidence.
+## Owner action
 
 **CANDIDATE FOR OWNER CLEANUP AFTER REVIEW**
 
-No remaining runtime implementation from this branch needs to be ported. The owner may close draft PR #1 and manually delete feat/workshop-microbundle-publisher after reviewing its 13-commit history and deciding the preserved PR/commit evidence is sufficient. Do not merge PR #1 to master, retarget it, close it, or delete its branch automatically. Until the owner performs that cleanup, the Sith policy will correctly fail because the persistent branch set is not exactly development + master.
+No remaining runtime implementation from this branch needs to be ported. After reviewing the 13-commit history and confirming the preserved PR/commit evidence is sufficient, the owner may close draft PR #1 and manually delete feat/workshop-microbundle-publisher. Do not merge PR #1 to master, retarget it, close it, or delete its branch automatically. Until the owner performs that cleanup, the Sith policy will continue to fail by design.
