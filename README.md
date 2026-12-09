@@ -92,6 +92,17 @@ The development branch is the active source branch. The first milestone is to tu
 - [Editor-time MicroBundle arbitration](docs/EDITOR_TIME_ARBITRATION.md)
 
 
+## .NET foundation and explicit MicroBundle publishing
+
+The .NET foundation now has two distinct Workshop-owned projects:
+
+- [Zeroth MicroBundle](foundation/zeroth-microbundle/README.md) preserves the package identity anchor (PackageId TheSingularityWorkshop.Workshop, version 0.1.0-alpha.1, descriptor 2110 / 1.0.0).
+- [Workshop Publishing](foundation/publishing/README.md) is a source-integrated .NET 10 coordinator for an explicit creator-initiated MicroBundle publish action. It consumes MicroBundleRepository's canonical MicroBundleArtifactIdentity and RestMicroBundleRepository publisher/read-back path; it does not introduce a competing identity type.
+
+The publishing boundary requires a host-provided IWorkshopPublisherCredentialProvider, disables HTTP redirects in its production transport, and treats cancellation after dispatch as indeterminate rather than automatically retryable. Its ten tests cover exact repository read-back, credential redaction/fail-closed behavior, identity checks, concurrency, cancellation, and redirect credential protection. The zeroth-bundle and publishing test projects each pass 10/10 in the source-integrated foundation workflow.
+
+This does **not** yet provide an OS secret-store implementation, Creator's Floor Publish UI binding, Experience manifest writer, publication-pointer manager, or player activation path. The workflow builds/packages the zeroth bundle locally for verification only; it does not publish a NuGet package or repository artifact.
+
 ## Repository identity and the foundational MicroBundle proof
 
 This repository is the canonical **Workshop authoring Experience**. The similarly named [TrentBest/Workshop](https://github.com/TrentBest/Workshop) repository is not a second authoring Experience: it is the historical home of the narrow .NET zeroth MicroBundle identity and artifact-to-FSM_COS composition proof (BundleId 2110). Its source and tests are now being consolidated on this repository's `development` branch under [`foundation/zeroth-microbundle/`](foundation/zeroth-microbundle/), with [migration provenance](foundation/zeroth-microbundle/MIGRATION.md), preserving PackageId `TheSingularityWorkshop.Workshop`, NuGet version `0.1.0-alpha.1`, descriptor identity `2110 / 1.0.0`, and provider `the-singularity-workshop`. The new [foundation validation workflow](.github/workflows/foundation-validation.yml) separately exercises checked-out development sources and published-package consumers, including artifact read-back and FSM_COS composition. Migration is not complete until both jobs pass on the exact consolidated source and the original repository's history/evidence has been reconciled. Keep the short-name repository intact as historical evidence; do not retire it, publish a package, or claim the authoring Experience's publication/activation path is complete.
