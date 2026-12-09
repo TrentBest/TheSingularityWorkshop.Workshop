@@ -1,6 +1,6 @@
 # Workshop cinematic and visitor-journey brief
 
-**Status:** proposal for StoryBuilder review; not canon and not a claim of a playable 3D host. The five-beat introduction now exists as a silent-first CSS arrival overlay; the world/navigation experience described here remains unimplemented.
+**Status:** the five-beat 2D arrival overlay is implemented and exact-head Pages artifact validation passed; this brief remains a non-canonical proposal for StoryBuilder review. It is not a claim of a playable 3D host. First-person navigation, spatial stations, and a complete capability-composition journey remain unimplemented.
 
 **Owner boundaries:** StoryBuilder owns shared narrative canon, scene/beat identities, chronology, and destination placement. Workshop owns its authoring domain, interaction implementation, technical truth, and evidence. This brief is a repository-owned proposal to help StoryBuilder author the canonical introduction.
 
@@ -37,7 +37,7 @@ StoryBuilder may replace the premise, pacing, wording, and scene order. These ar
 - Touch: provide an explicit movement and look alternative.
 - Essential status, source links, Skip, Replay, and station selection remain keyboard accessible without pointer capture.
 
-The current site does not yet implement this navigation model. Until a real host scene and interaction tests exist, describe the scene as a prototype rather than a playable FPS.
+The current site does not yet implement this navigation model. The arrival overlay is silent-first, auto-advances over approximately 22 seconds, supports Skip/Pause/Next/Enter/Replay/Escape, traps keyboard focus, restores the page's original inert/aria-hidden/scroll state, and switches to manual progression under reduced-motion preferences. These controls have source-level Node coverage, but no real-browser, screen-reader, touch-device, or FPS navigation acceptance is claimed. Until a real host scene and interaction tests exist, describe the environment as a 2D prototype rather than a playable FPS.
 
 ## Evidence stations for the first visitor slice
 
@@ -72,4 +72,4 @@ The current site does not yet implement this navigation model. Until a real host
 3. Review the proposed first-person navigation candidate and determine whether it fits the shared visitor route.
 4. Confirm whether the opening should introduce the Workshop as an institution, a room inside the shared world, or another authored placement.
 
-Until these decisions and the real interaction implementation are complete, the public Pages front door remains a 2D prototype and is not ready for a launch presentation.
+Until these decisions and the real interaction implementation are complete, the public Pages front door remains a 2D prototype and is not ready for a launch presentation. Exact-head Pages artifact run [#240](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48259311225) passed 91/91 Node tests and uploaded the artifact; deployment was skipped.
