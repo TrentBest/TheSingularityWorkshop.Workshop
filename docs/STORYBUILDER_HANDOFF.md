@@ -138,6 +138,14 @@ A separate [foundation validation workflow](../.github/workflows/foundation-vali
 - The original short-name repository remains intact as historical source; no branch deletion, merge, release, deployment, or `master` mutation occurred. Its history/evidence reconciliation and the remaining package/artifact gates are still required before retirement.
 
 
+## Source-integrated MicroBundle publisher checkpoint
+
+The new [Workshop Publishing project](../foundation/publishing/README.md) consumes the canonical MicroBundleRepository identity and RestMicroBundleRepository.PutAsync implementation. It has an explicit user-action coordinator, host-provided credential interface, no-redirect production HTTP transport, exact read-back verification through the repository adapter, and conservative indeterminate outcomes after dispatch. It does not copy the older PR #1 identity model.
+
+[Foundation validation run #18](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48256862234) passed both jobs on source 93c5fa09430f0e02d286e91662c0defa4a980357: zeroth-bundle tests **10/10**, publisher integration tests **10/10**, and the published-package consumer build completed with zero warnings/errors while verifying the unchanged local package identity/payload. No package or repository artifact was published.
+
+Still missing: a concrete OS secret-store provider, a real Creator's Floor Publish action wired to this coordinator, user-visible post-publish resolution/recovery, Experience manifest and publication-pointer lifecycle, and player activation. The current project is an integration foundation, not a completed public publishing workflow.
+
 ## StoryBuilder cinematic handoff
 
 The owner-side [Workshop cinematic brief](WORKSHOP_CINEMATIC_BRIEF.md) is a non-canonical proposal aligned to StoryBuilder's [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md). It proposes Threshold → Reveal → Demonstration → Identity → Invitation, with a first-person navigation candidate, and labels the current fixture-backed Creator's Floor and Warehouse Studio evidence honestly. StoryBuilder has been asked to confirm the owner-specific destination ID, placement, and accepted scene/beat references. The authoritative [destination register](https://github.com/TrentBest/StoryBuilder/blob/development/site/destinations.json) currently has WebPage's workshop-front-door but no record owned by this Workshop repository. The front door remains a 2D prototype; the cinematic is not implemented and no public launch is claimed.
