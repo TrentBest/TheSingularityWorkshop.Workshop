@@ -122,3 +122,10 @@ No audible playback should begin without a user gesture. The experience should r
 - No claim that browser fixtures are production runtime integrations.
 - No claim that a Pages build or artifact upload is a public deployment.
 - No autonomous deployment, release, package publication, merge, branch deletion, or `master` update.
+
+
+## Zeroth MicroBundle consolidation checkpoint
+
+The zeroth MicroBundle source and its original xUnit integration tests have been copied from the short-name `TrentBest/Workshop` repository into `foundation/zeroth-microbundle/` on this repository's `development` branch. The migration preserves PackageId `TheSingularityWorkshop.Workshop`, NuGet package version `0.1.0-alpha.1`, descriptor BundleId `2110` / version `1.0.0`, provider `the-singularity-workshop`, and the original test coverage for FSM_COS composition and repository/REST artifact round-trip.
+
+A separate [foundation validation workflow](../.github/workflows/foundation-validation.yml) now defines two non-publishing gates: development-source integration and published-package consumer/identity validation. These checks must pass on the exact consolidated revision before this migration is considered complete. The short-name repository remains intact; no branch retirement, package publication, Pages deployment, or `master` mutation is part of this checkpoint.
