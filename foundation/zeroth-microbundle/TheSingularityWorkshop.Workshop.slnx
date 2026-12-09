@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TheSingularityWorkshop.Workshop.csproj" />
+  <Project Path="tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj" />
+</Solution>
