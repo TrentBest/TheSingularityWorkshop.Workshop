@@ -239,3 +239,75 @@ test("disconnect is creator-controlled and unknown connection IDs are harmless",
   assert.equal(host.disconnect("missing-connection", "creator.candidate-test"), false);
   assert.equal(host.snapshot.connections.length, 1);
 });
+
+test("cross-creator composition requires trust for every non-owner creator", () => {
+  const createPair = trustedCreators => {
+    const host = createHost({
+      workspaceId: "workspace.cross-creator",
+      creatorId: "creator.workspace-owner",
+      trustedPublishers: ["publisher.fixture"],
+      trustedCreators,
+      resolveProvider: (_bundle, declaration) => providers[declaration.id] ?? null
+    });
+    const source = host.loadBundle({
+      id: "bundle.owner-source",
+      version: "1.0.0",
+      publisherId: "publisher.fixture",
+      creatorId: "creator.workspace-owner",
+      providers: [{ id: "fixture.source.v1", contractVersion: "1" }]
+    });
+    const target = host.loadBundle({
+      id: "bundle.foreign-target",
+      version: "1.0.0",
+      publisherId: "publisher.fixture",
+      creatorId: "creator.foreign",
+      providers: [{ id: "fixture.target.v1", contractVersion: "1" }]
+    });
+    return { host, source, target };
+  };
+
+  const untrusted = createPair([]);
+  assert.throws(() => untrusted.host.proposeConnection({
+    id: "untrusted-cross-creator",
+    sourceStationId: untrusted.source.mounted[0].id,
+    sourcePortId: "out",
+    targetStationId: untrusted.target.mounted[0].id,
+    targetPortId: "in"
+  }), /Cross-creator connection is not covered/);
+
+  const trusted = createPair(["creator.foreign"]);
+  const proposal = trusted.host.proposeConnection({
+    id: "trusted-cross-creator",
+    sourceStationId: trusted.source.mounted[0].id,
+    sourcePortId: "out",
+    targetStationId: trusted.target.mounted[0].id,
+    targetPortId: "in"
+  });
+  assert.equal(proposal.source.stationId, untrusted.source.mounted[0].id);
+  assert.equal(proposal.target.stationId, untrusted.target.mounted[0].id);
+});
+
+test("one trusted participant cannot authorize a second untrusted foreign creator", () => {
+  const host = createHost({
+    workspaceId: "workspace.foreign-pair",
+    creatorId: "creator.workspace-owner",
+    trustedPublishers: ["publisher.fixture"],
+    trustedCreators: ["creator.foreign-a"],
+    resolveProvider: (_bundle, declaration) => providers[declaration.id] ?? null
+  });
+  const a = host.loadBundle({
+    id: "bundle.foreign-a", version: "1.0.0", publisherId: "publisher.fixture",
+    creatorId: "creator.foreign-a", providers: [{ id: "fixture.source.v1", contractVersion: "1" }]
+  });
+  const b = host.loadBundle({
+    id: "bundle.foreign-b", version: "1.0.0", publisherId: "publisher.fixture",
+    creatorId: "creator.foreign-b", providers: [{ id: "fixture.target.v1", contractVersion: "1" }]
+  });
+  assert.throws(() => host.proposeConnection({
+    id: "foreign-pair",
+    sourceStationId: a.mounted[0].id,
+    sourcePortId: "out",
+    targetStationId: b.mounted[0].id,
+    targetPortId: "in"
+  }), /Cross-creator connection is not covered/);
+});
