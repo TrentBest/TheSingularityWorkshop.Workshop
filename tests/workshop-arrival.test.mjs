@@ -48,11 +48,14 @@ test("arrival beat definitions are immutable", () => {
 test("arrival presentation preserves keyboard, inert-background, reduced-motion, and replay contracts", async () => {
   const source = await readFile(new URL("../workshop-arrival.js", import.meta.url), "utf8");
   assert.match(source, /aria-modal/);
-  assert.match(source, /element\.inert = inert/);
+  assert.match(source, /element\.inert = inert \? true : originalInert/);
+  assert.match(source, /ariaHidden === null/);
+  assert.match(source, /previousBodyOverflow/);
   assert.match(source, /event\.key === "Escape"/);
   assert.match(source, /event\.shiftKey && document\.activeElement === first/);
   assert.match(source, /prefers-reduced-motion:reduce/);
   assert.match(source, /reducedMotion \|\| paused/);
+  assert.match(source, /5500/);
   assert.match(source, /Replay arrival/);
   assert.match(source, /Skip introduction/);
   assert.match(source, /aria-live="polite"/);
