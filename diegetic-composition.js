@@ -78,10 +78,13 @@
     const bundles = new Map(), stations = new Map(), connections = new Map(), proposals = new Map();
     let revision = 0;
 
-    function requireCurrent(proposal) {
+    function requirePending(proposal) {
       if (!proposal || proposal.workspaceId !== workspaceId) throw new Error("Connection proposal belongs to another workspace.");
-      if (proposal.revision !== revision) throw new Error("Stale connection proposal: workspace revision changed.");
       if (proposals.get(proposal.id) !== proposal) throw new Error("Connection proposal is not pending in this workspace.");
+    }
+    function requireCurrent(proposal) {
+      requirePending(proposal);
+      if (proposal.revision !== revision) throw new Error("Stale connection proposal: workspace revision changed.");
     }
     function endpoint(stationId, portId, direction) {
       const station = stations.get(stationId);
@@ -196,12 +199,19 @@
         connections.set(id, connection);
         proposals.delete(id);
         revision++;
+        // A successful approval changes the workspace revision. Every other proposal
+        // was made against the previous snapshot and is now invalid; the UI clears
+        // its matching pending list after this operation succeeds.
+        proposals.clear();
         return connection;
       },
       rejectConnection(proposal, creatorId) {
-        requireCurrent(proposal);
-        if (text(creatorId, "Rejecting creator") !== creatorId) throw new Error("Creator identity is required.");
-        if (creatorId !== workspaceCreatorId) throw new Error("Only the workspace creator can reject this connection.");
+        // Rejection is also the recovery path for proposals made stale by an
+        // intervening workspace revision. The exact pending proposal may be
+        // discarded, but it can no longer be approved.
+        requirePending(proposal);
+        const requesterId = text(creatorId, "Rejecting creator");
+        if (requesterId !== workspaceCreatorId) throw new Error("Only the workspace creator can reject this connection.");
         proposals.delete(proposal.id);
         return true;
       },
