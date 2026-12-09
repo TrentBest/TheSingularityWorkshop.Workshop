@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Check out canonical Workshop
         uses: actions/checkout@v7
+        with:
+          path: Workshop
 
       - name: Check out FSM_COS development source
         uses: actions/checkout@v7
@@ -76,7 +78,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore, build, and test against development source
-        run: dotnet test foundation/zeroth-microbundle/tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true
+        run: dotnet test Workshop/foundation/zeroth-microbundle/tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true
 
   published-package-consumer:
     name: .NET 10 published-package consumer and package identity
