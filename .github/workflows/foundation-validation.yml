@@ -4,12 +4,12 @@ on:
   push:
     branches: [development]
     paths:
-      - "foundation/zeroth-microbundle/**"
+      - "foundation/**"
       - ".github/workflows/foundation-validation.yml"
   pull_request:
     branches: [development]
     paths:
-      - "foundation/zeroth-microbundle/**"
+      - "foundation/**"
       - ".github/workflows/foundation-validation.yml"
   workflow_dispatch:
 
