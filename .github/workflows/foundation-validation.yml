@@ -79,6 +79,9 @@ jobs:
 
       - name: Restore, build, and test against development source
         run: dotnet test Workshop/foundation/zeroth-microbundle/tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true
+        # The publishing adapter is tested against the canonical MicroBundleRepository/FSM_REST development sources.
+      - name: Test explicit Workshop publishing integration
+        run: dotnet test Workshop/foundation/publishing/tests/TheSingularityWorkshop.Workshop.Publishing.Tests/TheSingularityWorkshop.Workshop.Publishing.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true
 
   published-package-consumer:
     name: .NET 10 published-package consumer and package identity
