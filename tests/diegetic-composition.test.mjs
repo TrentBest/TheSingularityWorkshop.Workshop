@@ -140,3 +140,67 @@ test("empty compositions and unsupported output kinds fail closed", () => {
   const { host } = fixture();
   assert.throws(() => host.createCandidateSnapshot("website"), /must be experience or microbundle/);
 });
+
+test("stale proposals can be rejected after a workspace revision change", () => {
+  const { host, source, target } = fixture();
+  const proposal = host.proposeConnection({
+    id: "stale-after-load",
+    sourceStationId: source.mounted[0].id,
+    sourcePortId: "out",
+    targetStationId: target.mounted[0].id,
+    targetPortId: "in"
+  });
+
+  host.loadBundle({
+    id: "bundle.additional",
+    version: "1.0.0",
+    publisherId: "publisher.fixture",
+    creatorId: "creator.candidate-test",
+    providers: []
+  });
+
+  assert.throws(
+    () => host.approveConnection(proposal, {
+      creatorId: "creator.candidate-test",
+      proposalId: proposal.id,
+      approvedAt: 1235
+    }),
+    /Stale connection proposal/
+  );
+  assert.throws(
+    () => host.rejectConnection(proposal, "another-creator"),
+    /Only the workspace creator/
+  );
+  assert.equal(host.rejectConnection(proposal, "creator.candidate-test"), true);
+  assert.doesNotThrow(() => host.createCandidateSnapshot("experience"));
+});
+
+test("approving one proposal invalidates other proposals without blocking preparation", () => {
+  const { host, source, target } = fixture();
+  const createProposal = id => host.proposeConnection({
+    id,
+    sourceStationId: source.mounted[0].id,
+    sourcePortId: "out",
+    targetStationId: target.mounted[0].id,
+    targetPortId: "in"
+  });
+  const approved = createProposal("approved-proposal");
+  const stale = createProposal("stale-sibling-proposal");
+
+  host.approveConnection(approved, {
+    creatorId: "creator.candidate-test",
+    proposalId: approved.id,
+    approvedAt: 1236
+  });
+
+  assert.throws(
+    () => host.approveConnection(stale, {
+      creatorId: "creator.candidate-test",
+      proposalId: stale.id,
+      approvedAt: 1237
+    }),
+    /not pending/
+  );
+  assert.doesNotThrow(() => host.createCandidateSnapshot("experience"));
+  assert.equal(host.snapshot.connections.length, 1);
+});
