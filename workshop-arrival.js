@@ -74,7 +74,7 @@ function initializeWorkshopArrival() {
     .workshop-arrival__stage:before,.workshop-arrival__stage:after{content:"";position:absolute;width:70%;aspect-ratio:1;border:1px solid #72d9ef38;border-radius:50%;transform:rotate(-24deg);animation:workshop-orbit 18s linear infinite}
     .workshop-arrival__stage:after{width:48%;border-color:#f2c66d44;transform:rotate(30deg);animation-direction:reverse}
     .workshop-arrival__sigil{position:relative;z-index:2;width:112px;height:112px;border:1px solid #f2c66d;border-radius:50%;display:grid;place-items:center;color:#f2c66d;font-size:58px;box-shadow:0 0 42px #f2c66d55, inset 0 0 28px #f2c66d22}
-    .workshop-arrival__artifact{position:absolute;z-index:3;padding:10px 13px;border:1px solid #72d9ef77;border-radius:10px;background:#0b1a2beF;color:#dff8ff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 10px 30px #0007;animation:workshop-float 5s ease-in-out infinite}
+    .workshop-arrival__artifact{position:absolute;z-index:3;padding:10px 13px;border:1px solid #72d9ef77;border-radius:10px;background:#0b1a2beF;color:#dff8ff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 10px 30px #0007;animation:workshop-float 5s ease-in-out infinite;transition:opacity .7s ease,transform .7s ease}
     .workshop-arrival__artifact:nth-of-type(2){top:13%;left:12%;animation-delay:-1s}
     .workshop-arrival__artifact:nth-of-type(3){top:18%;right:10%;animation-delay:-2.2s;border-color:#b7a0ff77}
     .workshop-arrival__artifact:nth-of-type(4){bottom:17%;left:9%;animation-delay:-3.1s;border-color:#f2c66d77}
@@ -197,6 +197,27 @@ function initializeWorkshopArrival() {
     schedule();
   }
 
+  overlay.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const controls = [
+      document.getElementById("workshopArrivalSkip"),
+      document.getElementById("workshopArrivalPause"),
+      document.getElementById("workshopArrivalNext")
+    ];
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   document.getElementById("workshopArrivalSkip").addEventListener("click", close);
   document.getElementById("workshopArrivalPause").addEventListener("click", () => {
     paused = !paused;
