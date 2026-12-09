@@ -98,14 +98,6 @@ jobs:
           console.log('Warehouse Studio inline JavaScript syntax verified.');
           NODE
           node --test tests/*.test.mjs
-
-      - name: Install pinned browser acceptance runtime
-        run: |
-          npm install --no-package-lock
-          npx playwright install --with-deps chromium
-
-      - name: Run Workshop browser acceptance
-        run: npx playwright test --config=playwright.config.mjs
           node --input-type=module <<'NODE'
           import { existsSync, readdirSync } from 'node:fs';
           import { dirname, resolve } from 'node:path';
@@ -128,6 +120,14 @@ jobs:
           }
           console.log('Verified local references across ' + pages.length + ' HTML pages.');
           NODE
+
+      - name: Install pinned browser acceptance runtime
+        run: |
+          npm install --no-package-lock
+          npx playwright install --with-deps chromium
+
+      - name: Run Workshop browser acceptance
+        run: npx playwright test --config=playwright.config.mjs
 
       - name: Check out DataWarehouse source dependency
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # pinned commit SHA
