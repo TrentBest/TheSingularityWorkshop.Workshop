@@ -146,23 +146,21 @@ function initializeWorkshopArrival() {
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   const siblings = Array.from(document.body.children).filter(element => element !== overlay && element !== style).map(element => ({
     element,
-    inert: element.inert,
+    originalInert: element.inert,
     ariaHidden: element.getAttribute("aria-hidden")
   }));
+  const previousBodyOverflow = document.body.style.overflow;
   let timer = null;
   let paused = false;
 
   function setBackgroundInert(inert) {
-    siblings.forEach(state => {
-      if (inert) {
-        state.element.inert = true;
-        state.element.setAttribute("aria-hidden", "true");
-        return;
-      }
-      state.element.inert = state.inert;
-      if (state.ariaHidden === null) state.element.removeAttribute("aria-hidden");
-      else state.element.setAttribute("aria-hidden", state.ariaHidden);
+    siblings.forEach(({ element, originalInert, ariaHidden }) => {
+      element.inert = inert ? true : originalInert;
+      if (inert) element.setAttribute("aria-hidden", "true");
+      else if (ariaHidden === null) element.removeAttribute("aria-hidden");
+      else element.setAttribute("aria-hidden", ariaHidden);
     });
+    document.body.style.overflow = inert ? "hidden" : previousBodyOverflow;
   }
   function render() {
     const beat = sequence.current;
@@ -184,7 +182,6 @@ function initializeWorkshopArrival() {
   function close() {
     sequence.skip();
     stopTimer();
-    sequence.skip();
     overlay.hidden = true;
     setBackgroundInert(false);
     try { sessionStorage.setItem("workshop-arrival-seen", "1"); } catch {}
