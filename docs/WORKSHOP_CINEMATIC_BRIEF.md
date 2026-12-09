@@ -1,6 +1,6 @@
 # Workshop cinematic and visitor-journey brief
 
-**Status:** proposal for StoryBuilder review; not canon, not an implemented cinematic, and not a claim of a playable 3D host.
+**Status:** proposal for StoryBuilder review; not canon and not a claim of a playable 3D host. The five-beat introduction now exists as a silent-first CSS arrival overlay; the world/navigation experience described here remains unimplemented.
 
 **Owner boundaries:** StoryBuilder owns shared narrative canon, scene/beat identities, chronology, and destination placement. Workshop owns its authoring domain, interaction implementation, technical truth, and evidence. This brief is a repository-owned proposal to help StoryBuilder author the canonical introduction.
 
@@ -23,6 +23,8 @@ Target 20–45 seconds, silent-first, skippable, replayable, and paced to make t
 | Invitation | Control returns to the visitor; the first available station becomes discoverable and the visitor can enter the Creator's Floor or inspect another studio. | The actual handoff, navigation, and accessible controls must pass browser acceptance before any playable-world claim. |
 
 StoryBuilder may replace the premise, pacing, wording, and scene order. These are engineering demonstration requirements, not canonical narrative facts.
+
+**Implementation checkpoint:** the current index now loads the five-beat sequence from `workshop-arrival.js`. It presents the five captions/evidence labels with a CSS sigil/station stage, auto-advances at 5.5 seconds per beat (about 22 seconds), and provides Skip, Pause/Resume, Next/Enter, Escape, Replay, keyboard focus handling, and reduced-motion behavior. It is a 2D introduction overlay—not a 3D scene, first-person navigation, or StoryBuilder-authored canonical scene record.
 
 ## Proposed navigation
 
