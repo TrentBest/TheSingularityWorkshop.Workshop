@@ -204,3 +204,38 @@ test("approving one proposal invalidates other proposals without blocking prepar
   assert.doesNotThrow(() => host.createCandidateSnapshot("experience"));
   assert.equal(host.snapshot.connections.length, 1);
 });
+
+test("disconnect advances the workspace revision and leaves stale proposals rejectable", () => {
+  const { host, source, target } = fixture();
+  const first = approveConnection(host, source, target);
+  const stale = host.proposeConnection({
+    id: "stale-after-disconnect",
+    sourceStationId: source.mounted[0].id,
+    sourcePortId: "out",
+    targetStationId: target.mounted[0].id,
+    targetPortId: "in"
+  });
+  const revisionBeforeDisconnect = host.snapshot.revision;
+
+  assert.equal(host.disconnect(first.id, "creator.candidate-test"), true);
+  assert.equal(host.snapshot.revision, revisionBeforeDisconnect + 1);
+  assert.equal(host.snapshot.connections.length, 0);
+  assert.throws(
+    () => host.approveConnection(stale, {
+      creatorId: "creator.candidate-test",
+      proposalId: stale.id,
+      approvedAt: 1238
+    }),
+    /Stale connection proposal/
+  );
+  assert.equal(host.rejectConnection(stale, "creator.candidate-test"), true);
+  assert.doesNotThrow(() => host.createCandidateSnapshot("experience"));
+});
+
+test("disconnect is creator-controlled and unknown connection IDs are harmless", () => {
+  const { host, source, target } = fixture();
+  const connection = approveConnection(host, source, target);
+  assert.throws(() => host.disconnect(connection.id, "another-creator"), /Only the workspace creator/);
+  assert.equal(host.disconnect("missing-connection", "creator.candidate-test"), false);
+  assert.equal(host.snapshot.connections.length, 1);
+});
