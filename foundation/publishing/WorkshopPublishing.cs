@@ -47,7 +47,7 @@ public sealed class WorkshopPublisherCredential
     }
 
     /// <summary>Reveals the secret to the trusted publisher adapter only.</summary>
-    public string RevealForPublisher() => _value;
+    internal string RevealForPublisher() => _value;
 
     public override string ToString() => "[REDACTED]";
 }
@@ -132,6 +132,7 @@ public sealed class RestWorkshopMicroBundlePublisher : IWorkshopMicroBundlePubli
     }
 
     /// <summary>Creates the adapter with a host-supplied transport, primarily for deterministic integration tests.</summary>
+    /// <remarks>The supplied transport must enforce the same no-redirect policy as the production constructor.</remarks>
     public RestWorkshopMicroBundlePublisher(Uri baseUri, IRestTransport transport)
     {
         _baseUri = ValidateBaseUri(baseUri);
