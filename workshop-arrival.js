@@ -124,7 +124,7 @@ function initializeWorkshopArrival() {
         <h2 id="workshopArrivalTitle"></h2>
         <p id="workshopArrivalCaption" aria-live="polite"></p>
         <div class="workshop-arrival__evidence" id="workshopArrivalEvidence"></div>
-        <div class="workshop-arrival__progress"><span id="workshopArrivalCount"></span><span class="workshop-arrival__track"><span class="workshop-arrival__fill" id="workshopArrivalFill"></span></span></div>
+        <div class="workshop-arrival__progress"><span id="workshopArrivalCount"></span><span class="workshop-arrival__track" role="progressbar" aria-label="Arrival progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="workshopArrivalProgress"><span class="workshop-arrival__fill" id="workshopArrivalFill"></span></span></div>
         <div class="workshop-arrival__actions">
           <button type="button" id="workshopArrivalSkip">Skip introduction</button>
           <button type="button" id="workshopArrivalPause">Pause</button>
@@ -173,6 +173,8 @@ function initializeWorkshopArrival() {
     document.getElementById("workshopArrivalEvidence").textContent = beat.evidence;
     document.getElementById("workshopArrivalCount").textContent = String(progress.current).padStart(2, "0") + " / " + progress.total;
     document.getElementById("workshopArrivalFill").style.width = (progress.current / progress.total * 100) + "%";
+    document.getElementById("workshopArrivalProgress").setAttribute("aria-valuemax", String(progress.total));
+    document.getElementById("workshopArrivalProgress").setAttribute("aria-valuenow", String(progress.current));
     document.getElementById("workshopArrivalNext").textContent = sequence.isFinalBeat ? "Enter Workshop" : "Next beat";
   }
   function stopTimer() {
@@ -180,6 +182,7 @@ function initializeWorkshopArrival() {
     timer = null;
   }
   function close() {
+    sequence.skip();
     stopTimer();
     sequence.skip();
     overlay.hidden = true;
@@ -232,6 +235,7 @@ function initializeWorkshopArrival() {
   document.getElementById("workshopArrivalPause").addEventListener("click", () => {
     paused = !paused;
     document.getElementById("workshopArrivalPause").textContent = paused ? "Resume" : "Pause";
+    document.getElementById("workshopArrivalPause").setAttribute("aria-pressed", String(paused));
     schedule();
   });
   document.getElementById("workshopArrivalNext").addEventListener("click", () => {
