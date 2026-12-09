@@ -35,7 +35,7 @@ The current MicroBundleDomain `development` contract supports this sequence:
 3. **Load each bundle once.** The host calls `Load(IMicroBundleLoadContext)`. The load context exposes runtime identity and configuration lookup; it does not expose the loaded-bundle collection or a dynamic dependency-request operation.
 4. **Run editor-time arbitration.** The host invokes `Arbitrate(IMicroBundleArbitrationContext, int roundIndex)` in its explicit deterministic sequence and repeats only while a bundle reports that another round is needed, subject to host-owned bounds and convergence policy. The current Boolean changed/not-changed result is not a first-class proposal/accept/reject/conflict-resolution record.
 
-Preparation is a bounded capability-acquisition seam, not permission for irreversible external side effects. It does not add arbitrary loaded-bundle access, dynamic dependency discovery, or a GUI/tool-contribution schema. These APIs are present on MicroBundleDomain `development`; they are not proven to exist in the currently published NuGet package. Workshop has no compiled adapter and must not claim production integration.
+Preparation is a bounded capability-acquisition seam, not permission for irreversible external side effects. It does not add arbitrary loaded-bundle access, dynamic dependency discovery, or a GUI/tool-contribution schema. These APIs are present on MicroBundleDomain `development`; they are not proven to exist in the currently published NuGet package. Workshop's compiled zeroth-bundle identity project does not implement this preparation/tool-contribution adapter; that production integration remains unimplemented and must not be claimed.
 
 ### Workshop's intended authoring behavior
 
