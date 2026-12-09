@@ -13,7 +13,7 @@
     <PackageTags>MicroBundle;TheSingularityWorkshop;Workshop;zeroth;identity</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/TrentBest/TheSingularityWorkshop.Workshop</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/TrentBest/Workshop</RepositoryUrl>
+    <RepositoryUrl>https://github.com/TrentBest/TheSingularityWorkshop.Workshop</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
