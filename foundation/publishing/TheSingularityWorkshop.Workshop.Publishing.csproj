@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Compile Remove="tests/**/*.cs" />
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
+    <ProjectReference Include="../../../TheSingularityWorkshop.MicroBundleRepository/src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/TheSingularityWorkshop.MicroBundleRepository.Rest.csproj" />
+  </ItemGroup>
+  <Target Name="ValidateWorkshopPublishingSources" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(WorkshopUseRepositorySources)' != 'true'" Text="Workshop publishing integration currently requires source-integrated MicroBundleRepository and FSM_REST development checkouts. Set WorkshopUseRepositorySources=true." />
+    <Error Condition="!Exists('../../../TheSingularityWorkshop.MicroBundleRepository/src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/TheSingularityWorkshop.MicroBundleRepository.Rest.csproj')" Text="Workshop publishing integration requires TheSingularityWorkshop.MicroBundleRepository development source." />
+    <Error Condition="!Exists('../../../TheSingularityWorkshop.FSM_REST/src/FSM_REST/HttpClientRestTransport.cs')" Text="Workshop publishing integration requires TheSingularityWorkshop.FSM_REST development source." />
+  </Target>
+</Project>
