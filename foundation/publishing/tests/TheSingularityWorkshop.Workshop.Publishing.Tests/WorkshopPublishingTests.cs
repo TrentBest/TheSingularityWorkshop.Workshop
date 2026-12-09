@@ -28,7 +28,7 @@ public sealed class WorkshopPublishingTests
         var credential = new WorkshopPublisherCredential("publisher-secret");
 
         Assert.Equal("[REDACTED]", credential.ToString());
-        Assert.DoesNotContain("publisher-secret", credential.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("publisher-secret", credential.ToString());
     }
 
     [Fact]
@@ -230,14 +230,14 @@ public sealed class WorkshopPublishingTests
         private readonly TaskCompletionSource<MicroBundleIdentityBinding> _completion =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<bool> Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task<MicroBundleIdentityBinding> PublishAsync(
             WorkshopPublishCandidate candidate,
             WorkshopPublisherCredential credential,
             CancellationToken cancellationToken)
         {
-            Started.TrySetResult();
+            Started.TrySetResult(true);
             return _completion.Task;
         }
 
