@@ -97,6 +97,8 @@ test("comprehensive score requires five distinct classes and uses harmonic mean"
   assert.ok(comprehensive.score < weak.reduce((sum, result) => sum + result.score, 0) / weak.length);
   assert.throws(() => scoreFacilitySet(scores.slice(0, 4)), /all five facility classes/);
   assert.throws(() => scoreFacilitySet([...scores, scores[0]]), /Duplicate facility class/);
+  assert.throws(() => scoreFacilitySet([...scores.slice(0, 4), { ...scores[4], score: 101 }]), /between 0 and 100/);
+  assert.throws(() => scoreFacilitySet([...scores.slice(0, 4), { ...scores[4], schema: "foreign.score" }]), /Workshop facility scorecard/);
 });
 
 test("invalid scenario and actual metrics fail closed", () => {
