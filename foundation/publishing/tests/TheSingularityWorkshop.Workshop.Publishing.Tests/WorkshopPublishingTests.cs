@@ -154,8 +154,9 @@ public sealed class WorkshopPublishingTests
     {
         using var source = new HttpListener();
         using var destination = new HttpListener();
-        var sourceUrl = $"http://127.0.0.1:{GetAvailablePort()}/";
-        var destinationUrl = $"http://127.0.0.1:{GetAvailablePort()}/";
+        var ports = GetAvailablePorts();
+        var sourceUrl = $"http://127.0.0.1:{ports.Source}/";
+        var destinationUrl = $"http://127.0.0.1:{ports.Destination}/";
         source.Prefixes.Add(sourceUrl);
         destination.Prefixes.Add(destinationUrl);
         source.Start();
@@ -208,13 +209,15 @@ public sealed class WorkshopPublishingTests
         return credential;
     }
 
-    private static int GetAvailablePort()
+    private static (int Source, int Destination) GetAvailablePorts()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        using var source = new TcpListener(IPAddress.Loopback, 0);
+        using var destination = new TcpListener(IPAddress.Loopback, 0);
+        source.Start();
+        destination.Start();
+        return (
+            ((IPEndPoint)source.LocalEndpoint).Port,
+            ((IPEndPoint)destination.LocalEndpoint).Port);
     }
 
     private static WorkshopPublishCandidate Candidate() =>
