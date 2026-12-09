@@ -44,7 +44,7 @@ The primary interaction should remain a **domain-specific diegetic workbench / d
 - `creator-workspace.html` and `diegetic-composition.js` provide a Creator's Floor prototype and reference composition core.
 - `hermit.html`, `hermit-core.js`, and related tests provide a bounded Hermit browser reference/playground.
 
-The current index is not yet a unified cinematic or an explorable 3D Workshop. It does not yet guide a visitor through one end-to-end capability-composition journey.
+The current index now opens with a five-beat, silent-first CSS arrival overlay, but the environment beneath it remains a 2D prototype. It is not an explorable 3D/FPS Workshop and does not yet guide the visitor through one end-to-end capability-composition journey.
 
 ### Composition and authority
 
@@ -137,6 +137,12 @@ A separate [foundation validation workflow](../.github/workflows/foundation-vali
 - The latest site/documentation source `04f9b282760241e0754948e5c2f66226f0208eb1` passed [Pages artifact workflow #188](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48253408927): **72/72 Node tests passed**, local references passed, the Warehouse Studio/DataWarehouse adapter exercise passed, and the static artifact uploaded. Deployment was skipped.
 - The original short-name repository remains intact as historical source; no branch deletion, merge, release, deployment, or `master` mutation occurred. Its history/evidence reconciliation and the remaining package/artifact gates are still required before retirement.
 
+
+## Workshop arrival overlay checkpoint
+
+The root index now loads the source-grounded five-beat sequence in [workshop-arrival.js](../workshop-arrival.js), with unit coverage in [workshop-arrival.test.mjs](../tests/workshop-arrival.test.mjs). The CSS presentation is intentionally a 2D threshold/reveal treatment, not a production Renderer/Visualize host or playable world. It auto-advances at 5.5 seconds per beat (about 22 seconds), is silent-first, and supports Skip, Pause/Resume, Next/Enter, Escape, Replay, keyboard focus handling, and reduced motion. Background inert/aria-hidden state is restored to its original values when the introduction closes.
+
+StoryBuilder has been given the brief and asked to confirm the canonical placement and scene/beat records. The overlay is a useful first presentation slice, but the proposed first-person navigation, physical stations, and end-to-end capability-composition journey remain unimplemented.
 
 ## Source-integrated MicroBundle publisher checkpoint
 
