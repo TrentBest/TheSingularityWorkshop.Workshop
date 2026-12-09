@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.GUI/development/docs/assets/operational-mine.svg" alt="Operational Mine — Workshop is an actively developed repository" width="100%" />
+</p>
+
+> **Repository status: OPERATIONAL.** This is the canonical Workshop authoring Experience and an active development target. The mine is a shared visual status marker; its animation is illustrative and does not report live CI, deployment, or repository telemetry.
+
 # TheSingularityWorkshop.Workshop
 
 **Workshop is the authoritative Experience Trent intends to build: an Experience for creating Experiences and MicroBundles.**
