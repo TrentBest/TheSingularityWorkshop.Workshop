@@ -206,6 +206,7 @@ function initializeWorkshopArrival() {
     setBackgroundInert(true);
     render();
     document.getElementById("workshopArrivalPause").textContent = "Pause";
+    document.getElementById("workshopArrivalPause").setAttribute("aria-pressed", "false");
     document.getElementById("workshopArrivalSkip").focus();
     schedule();
   }
