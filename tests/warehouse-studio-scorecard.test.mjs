@@ -93,7 +93,8 @@ test("comprehensive score requires five distinct classes and uses harmonic mean"
   assert.equal(scoreFacilitySet(scores).aggregation, "harmonic-mean");
   const weak = scores.map((result, index) => index === 4 ? { ...result, score: 20 } : result);
   const comprehensive = scoreFacilitySet(weak);
-  assert.ok(comprehensive.score < 20.1);
+  assert.equal(comprehensive.score, 55.56);
+  assert.ok(comprehensive.score < weak.reduce((sum, result) => sum + result.score, 0) / weak.length);
   assert.throws(() => scoreFacilitySet(scores.slice(0, 4)), /all five facility classes/);
   assert.throws(() => scoreFacilitySet([...scores, scores[0]]), /Duplicate facility class/);
 });
