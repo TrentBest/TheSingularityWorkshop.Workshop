@@ -27,13 +27,13 @@ The source was copied from [TrentBest/Workshop](https://github.com/TrentBest/Wor
 | `tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshopMicroBundleTests.cs` | `0715c35e84942d99e21c5484e8b77e1923abf48e` | `tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshopMicroBundleTests.cs` | Byte-for-byte identical |
 | `tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj` | `0fcac8fe6fe4ec61aa54ce10da8fe505e3fa3763` | `tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshop.Workshop.Tests.csproj` | Byte-for-byte identical |
 
-The package project file was relocated and adjusted only where repository layout and package metadata require it: source-mode project references now resolve sibling checkouts from the canonical CI layout, and `PackageProjectUrl` / `RepositoryUrl` point to the canonical repository. The package ID, version, target framework, dependency package versions, descriptor source, and package behavior remain unchanged. A new package README explains the foundation's narrow role.
+The package project file was relocated and adjusted only where repository layout and package metadata require it: source-mode project references now resolve sibling checkouts from the canonical CI layout, and `PackageProjectUrl` / `RepositoryUrl` point to the canonical repository. The package ID, version, target framework, dependency package versions, descriptor source, and package behavior remain unchanged. A new package README explains the foundation's narrow role, and `TheSingularityWorkshop.Workshop.slnx` opens the package and test projects together.
 
 This is a content migration, not a Git-history rewrite or import. The original repository, branches, commits, workflow evidence, and open PRs remain intact for audit and owner review.
 
 ## Validation
 
-- [Foundation validation run #3](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48249533835), exact source `b8006b970e9c025c0b20af359b9b400f554eab1b): both jobs passed.
+- [Foundation validation run #3](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48249533835), exact source `b8006b970e9c025c0b20af359b9b400f554eab1b`) : both jobs passed.
   - Development-source integration: **10/10 tests passed**. Coverage includes the MicroBundle identity contract, direct FSM_COS RuntimeAssembly composition, local filesystem artifact persistence/read-back, deterministic REST transport retrieval, materialization, and composition using the runtime identity distinct from repository storage identity.
   - Published-package consumer: .NET 10 build passed with zero warnings/errors. A local package was created and its nuspec verified as PackageId `TheSingularityWorkshop.Workshop`, version `0.1.0-alpha.1`.
 - [Pages artifact run #165](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/48249940246), exact site/docs source `d56f3ccac7083975f6e9743f393e88cef3e60724`: Node syntax/tests, local-page references, Warehouse Studio/DataWarehouse adapter exercise, site assembly, and artifact upload passed. Deploy was skipped.
