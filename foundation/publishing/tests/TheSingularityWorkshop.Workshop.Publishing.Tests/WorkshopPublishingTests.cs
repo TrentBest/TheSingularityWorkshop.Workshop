@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text.Json;
 using TheSingularityWorkshop.FSM_REST;
@@ -148,6 +150,35 @@ public sealed class WorkshopPublishingTests
     }
 
     [Fact]
+    public async Task Production_adapter_does_not_forward_publisher_credential_through_redirect()
+    {
+        using var source = new HttpListener();
+        using var destination = new HttpListener();
+        var sourceUrl = $"http://127.0.0.1:{GetAvailablePort()}/";
+        var destinationUrl = $"http://127.0.0.1:{GetAvailablePort()}/";
+        source.Prefixes.Add(sourceUrl);
+        destination.Prefixes.Add(destinationUrl);
+        source.Start();
+        destination.Start();
+
+        var observedCredential = CaptureRedirectAsync(source, destinationUrl);
+        using var publisher = new RestWorkshopMicroBundlePublisher(new Uri(sourceUrl));
+        var coordinator = new WorkshopPublishCoordinator(new TestCredentialProvider(), publisher);
+
+        var result = await coordinator.PublishFromExplicitUserActionAsync(Candidate());
+        var credential = await observedCredential;
+
+        Assert.Equal(WorkshopPublishStatus.Indeterminate, result.Status);
+        Assert.Equal(WorkshopPublishFailure.Transport, result.Failure);
+        Assert.Equal("test-secret", credential);
+        Assert.DoesNotContain("test-secret", result.Diagnostic ?? string.Empty);
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => destination.GetContextAsync().WaitAsync(timeout.Token));
+    }
+
+    [Fact]
     public async Task Concurrent_publish_attempt_is_rejected_as_busy()
     {
         var candidate = Candidate();
@@ -164,6 +195,26 @@ public sealed class WorkshopPublishingTests
         publisher.Complete();
         var firstResult = await first;
         Assert.Equal(WorkshopPublishStatus.Published, firstResult.Status);
+    }
+
+    private static async Task<string?> CaptureRedirectAsync(HttpListener listener, string destinationUrl)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var context = await listener.GetContextAsync().WaitAsync(timeout.Token);
+        var credential = context.Request.Headers["X-Workshop-Publisher-Key"];
+        context.Response.StatusCode = (int)HttpStatusCode.TemporaryRedirect;
+        context.Response.RedirectLocation = destinationUrl;
+        context.Response.Close();
+        return credential;
+    }
+
+    private static int GetAvailablePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
     }
 
     private static WorkshopPublishCandidate Candidate() =>
