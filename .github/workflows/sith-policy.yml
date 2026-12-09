@@ -1,0 +1,35 @@
+name: Sith branch policy
+
+on:
+  push:
+    branches: [development, master]
+  pull_request:
+    branches: [development, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  branch-inventory:
+    name: Require exactly development and master
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify persistent branch inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(gh api --paginate "repos/$REPOSITORY/branches?per_page=100" --jq '.[].name' | sort)"
+          expected="$(printf '%s\n' development master | sort)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Sith policy requires exactly development and master."
+            echo "Actual branches:"
+            printf '%s\n' "$actual"
+            echo "Expected branches:"
+            printf '%s\n' "$expected"
+            exit 1
+          fi
+          echo "Sith policy satisfied: development and master only."
