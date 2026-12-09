@@ -13,6 +13,13 @@
 
 It is a major destination in the shared Workshop universe, not a generic repository lobby and not a claim that every capability is already composed or executable.
 
+## Repository identity and StoryBuilder placement
+
+This handoff belongs to **TrentBest/TheSingularityWorkshop.Workshop**, the canonical Workshop authoring Experience. Do not conflate it with the separate short-name repository **TrentBest/Workshop**. That repository is a narrow .NET MicroBundle identity and artifact-to-FSM_COS composition proof (BundleId 2110); it is not a second authoring Experience, does not replace this repository's studios/workspace/authoring responsibilities, and is not currently a runtime dependency of this repository. Any future consolidation must preserve its independent package identity and exact integration evidence.
+
+The current StoryBuilder destination register contains `workshop-front-door`, owned by `TrentBest/WebPage`, for shared browser arrival/orientation. The register does not currently contain an owner-specific destination record for `TrentBest/TheSingularityWorkshop.Workshop`. StoryBuilder retains authority to decide whether this authoring environment should be a distinct destination or a nested passage under the existing front door; Workshop does not self-assign a destination ID or canonical route. Coordination remains tracked in [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21).
+
+
 StoryBuilder owns shared narrative canon, scene/beat grammar, continuity, destination identity and placement. Workshop owns its own authoring environment, domain contracts, technical implementation, source revision, tests, and claims about what currently works. A StoryBuilder link or narrative record does not create a runtime dependency.
 
 ## Visitor journey proposal
