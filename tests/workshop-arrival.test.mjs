@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createWorkshopArrivalSequence, WORKSHOP_ARRIVAL_BEATS } from "../workshop-arrival.js";
 
 test("Workshop arrival has five distinct, source-grounded beats", () => {
@@ -42,4 +43,22 @@ test("arrival beat definitions are immutable", () => {
   assert.ok(Object.isFrozen(WORKSHOP_ARRIVAL_BEATS));
   assert.ok(WORKSHOP_ARRIVAL_BEATS.every(Object.isFrozen));
   assert.throws(() => { WORKSHOP_ARRIVAL_BEATS[0].title = "Changed"; }, TypeError);
+});
+
+test("arrival presentation preserves keyboard, inert-background, reduced-motion, and replay contracts", async () => {
+  const source = await readFile(new URL("../workshop-arrival.js", import.meta.url), "utf8");
+  assert.match(source, /aria-modal/);
+  assert.match(source, /element\.inert = inert/);
+  assert.match(source, /event\.key === "Escape"/);
+  assert.match(source, /event\.shiftKey && document\.activeElement === first/);
+  assert.match(source, /prefers-reduced-motion:reduce/);
+  assert.match(source, /reducedMotion \|\| paused/);
+  assert.match(source, /Replay arrival/);
+  assert.match(source, /Skip introduction/);
+  assert.match(source, /aria-live="polite"/);
+});
+
+test("arrival presentation never autoplays sound", async () => {
+  const source = await readFile(new URL("../workshop-arrival.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /new Audio\s*\(|\.play\s*\(/);
 });
