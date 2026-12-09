@@ -311,3 +311,79 @@ test("one trusted participant cannot authorize a second untrusted foreign creato
     targetPortId: "in"
   }), /Cross-creator connection is not covered/);
 });
+
+test("bundle loading is atomic when a later declared provider cannot be resolved", () => {
+  const host = createHost({
+    workspaceId: "workspace.atomic-load",
+    creatorId: "creator.atomic-load",
+    trustedPublishers: ["publisher.fixture"],
+    resolveProvider: (_bundle, declaration) => providers[declaration.id] ?? null
+  });
+  assert.throws(() => host.loadBundle({
+    id: "bundle.atomic",
+    version: "1.0.0",
+    publisherId: "publisher.fixture",
+    creatorId: "creator.atomic-load",
+    providers: [
+      { id: "fixture.source.v1", contractVersion: "1" },
+      { id: "fixture.missing.v1", contractVersion: "1" }
+    ]
+  }), /Declared provider could not be resolved/);
+  assert.equal(host.snapshot.revision, 0);
+  assert.equal(host.snapshot.bundles.length, 0);
+  assert.equal(host.snapshot.stations.length, 0);
+});
+
+test("required host capabilities are checked before any bundle state is committed", () => {
+  const capabilityProvider = {
+    id: "fixture.capability.v1",
+    contractVersion: "1",
+    contribution: {
+      tools: [{
+        id: "capability-tool",
+        title: "Capability tool",
+        domain: { id: "domain.capability", version: "1" },
+        requiredCapabilities: ["physics.solve"],
+        ports: []
+      }]
+    }
+  };
+  const descriptor = {
+    id: "bundle.capability",
+    version: "1.0.0",
+    publisherId: "publisher.fixture",
+    creatorId: "creator.capability",
+    providers: [{ id: capabilityProvider.id, contractVersion: "1" }]
+  };
+  const createCapabilityHost = grantedCapabilities => createHost({
+    workspaceId: "workspace.capability",
+    creatorId: "creator.capability",
+    trustedPublishers: ["publisher.fixture"],
+    grantedCapabilities,
+    resolveProvider: () => capabilityProvider
+  });
+
+  const denied = createCapabilityHost([]);
+  assert.throws(() => denied.loadBundle(descriptor), /Required capability is not granted: physics.solve/);
+  assert.equal(denied.snapshot.revision, 0);
+  assert.equal(denied.snapshot.bundles.length, 0);
+
+  const granted = createCapabilityHost(["physics.solve"]);
+  assert.equal(granted.loadBundle(descriptor).mounted.length, 1);
+  assert.equal(granted.snapshot.revision, 1);
+});
+
+test("unloading a bundle removes its stations and dependent approved connections", () => {
+  const { host, source, target } = fixture();
+  approveConnection(host, source, target);
+  assert.equal(host.snapshot.connections.length, 1);
+  assert.equal(host.unloadBundle("bundle.source", "creator.candidate-test"), true);
+  assert.equal(host.snapshot.bundles.length, 1);
+  assert.equal(host.snapshot.bundles[0].id, "bundle.target");
+  assert.equal(host.snapshot.stations.length, 1);
+  assert.equal(host.snapshot.stations[0].id, target.mounted[0].id);
+  assert.equal(host.snapshot.connections.length, 0);
+  assert.equal(host.unloadBundle("bundle.missing", "creator.candidate-test"), false);
+  assert.throws(() => host.unloadBundle("bundle.target", "another-creator"), /Only the workspace creator/);
+  assert.doesNotThrow(() => host.createCandidateSnapshot("experience"));
+});
