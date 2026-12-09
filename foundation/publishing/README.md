@@ -17,4 +17,20 @@ It consumes the canonical portable identity and publisher implementation from Mi
 
 This is not an editor UI, secret-store provider, Experience manifest writer, publication-pointer manager, or player activation system. It publishes one selected MicroBundle artifact. Experience manifest publication and player activation remain separate operations and authorities.
 
-The project currently builds against checked-out MicroBundleRepository and FSM_REST development source. Run its tests with WorkshopUseRepositorySources=true. No package is published by this project or its validation workflow.
+The project currently builds against checked-out MicroBundleRepository and FSM_REST development source. Run its tests with WorkshopUseRepositorySources=true:
+
+```bash
+dotnet test foundation/publishing/tests/TheSingularityWorkshop.Workshop.Publishing.Tests/TheSingularityWorkshop.Workshop.Publishing.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true
+```
+
+The integration tests exercise candidate-byte hashing/copy isolation, credential redaction, fail-closed missing credentials, canonical repository identity, exact immutable-byte read-back, HTTP request/header boundaries, cancellation before and after dispatch, identity mismatch, and concurrent publish rejection.
+
+## Explicitly incomplete
+
+- No concrete Windows/macOS/Linux OS secret-store provider is supplied. The host must implement IWorkshopPublisherCredentialProvider and control secret access.
+- No creator-facing Publish button or editor command adapter is wired to the coordinator. The host must authenticate the creator and call the coordinator only from an explicit user action.
+- The injected IRestTransport constructor is for controlled host/test use; the supplied transport must disable redirects. The production constructor creates its own HttpClient handler with automatic redirects disabled.
+- No Experience manifest writer, publication-pointer manager, player activation, repository deletion, or automatic retry is implemented.
+- A transport failure after dispatch is classified as indeterminate because the immutable identity may already exist. The host must resolve/read back that exact identity before retrying.
+
+No package is published by this project or its validation workflow.
