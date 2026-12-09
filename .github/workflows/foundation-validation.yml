@@ -105,3 +105,9 @@ jobs:
           test -s "$package"
           unzip -p "$package" '*.nuspec' | grep -F '<id>TheSingularityWorkshop.Workshop</id>'
           unzip -p "$package" '*.nuspec' | grep -F '<version>0.1.0-alpha.1</version>'
+          unzip -l "$package" | grep -F 'README.md'
+          unzip -l "$package" | grep -F 'lib/net10.0/TheSingularityWorkshop.Workshop.dll'
+          if unzip -l "$package" | grep -F 'TheSingularityWorkshop.Workshop.Tests'; then
+            echo "Test assemblies must not be included in the distributable package."
+            exit 1
+          fi
