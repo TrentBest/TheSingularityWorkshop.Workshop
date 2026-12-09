@@ -10,11 +10,11 @@
 | master | Published baseline / immutable release state | Keep unchanged |
 | feat/workshop-microbundle-publisher | Draft publisher-contract implementation | Reconcile before owner deletion |
 
-The extra branch compares against development at 30f6282d8f2f5d97d48b0f7ed4d11f92879140af as **13 commits ahead / 299 behind**, status diverged.
+The extra branch compares against development at f684369d99f749dc9f7d92e047f552ffdc11ec02 as **13 commits ahead / 303 behind**, status diverged.
 
 ## Open PR blocker
 
-[PR #1 — docs: establish Workshop MicroBundle publisher integration contract](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/pull/1) is open and draft. It targets master, not development, and its head is b8a2aab7adc3bd8d79f8473fc4b4d52235b3685f. Current branch inventory: development (30f6282), feat/workshop-microbundle-publisher (b8a2aab), and master (cf5eea7).
+[PR #1 — docs: establish Workshop MicroBundle publisher integration contract](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/pull/1) is open and draft. It targets master, not development, and its head is b8a2aab7adc3bd8d79f8473fc4b4d52235b3685f. Current branch inventory: development (f684369), feat/workshop-microbundle-publisher (b8a2aab), and master (cf5eea7).
 
 The branch contains unique work (473 additions across eight files):
 
