@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Compile Remove="tests/**/*.cs" />
   </PropertyGroup>
   <ItemGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
