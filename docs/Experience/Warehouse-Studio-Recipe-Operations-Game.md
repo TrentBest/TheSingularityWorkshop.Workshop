@@ -87,6 +87,13 @@ Each size class should have its own scenario set, demand profile, constraints, a
 
 Provide a score for each class and a separate comprehensive score across all five. The comprehensive result should reward balanced capability rather than allowing one exceptional class to conceal a broken one. Show the component measures and penalties behind each score so players can understand what to improve. Candidate measures include throughput, completion time, sort accuracy, rehandling/correction rate, queueing, worker utilization and safety/access violations. Normalize class scores against their own scenario expectations before computing the cross-class result; document the aggregation rule and test it against edge cases.
 
+### Implemented scorecard reference module
+
+The first deterministic scoring contract is implemented in [warehouse-studio-scorecard.js](../../warehouse-studio-scorecard.js) with [Node tests](../../tests/warehouse-studio-scorecard.test.mjs). Each Small, Medium, Large, XL, and Oversized scenario supplies its own target throughput, completion time, sort accuracy, maximum rehandling rate, maximum queue time, and acceptable worker-utilization band. The module scores throughput, completion time, accuracy, rehandling, queueing, utilization, and access violations separately, then applies fixed game-design weights of 20%, 15%, 20%, 15%, 10%, 10%, and 10%, respectively. Any access violation zeroes that component. A zero-tolerance scenario gives a perfect exception component only when the actual value is also zero.
+
+The comprehensive score requires exactly one score for each of the five classes and uses their **harmonic mean**. This deliberately penalizes a weak class more strongly than an arithmetic average would, so one excellent class cannot conceal a failing class. Scenario target values remain authored game-balance inputs; the module does not claim real-world warehouse benchmarks. This is a tested scoring contract, not yet connected to the browser challenge/economy loop or a catalog of authored scenarios.
+
+
 Do not present a single universal "best warehouse" as a fixed blueprint. The best design is a tested design that performs well across the specified demand and size classes. Keep scenario inputs deterministic so players can replay the same challenge after changing staffing, equipment, recipes, or layout.
 
 ## Progression and economy guardrails
