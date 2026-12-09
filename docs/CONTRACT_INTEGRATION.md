@@ -35,7 +35,7 @@ The authoritative NuGet profile currently lists `TheSingularityWorkshop.MicroBun
 
 **Integration gate:** before adding a package reference, inspect the actual published package API and prove it exposes the required stable-identity members. If it does not, Workshop must wait for a compatible package release or use an explicitly approved source-integration strategy. Do not add a parallel copy of MicroBundleDomain types, fabricate parameter IDs, or claim the adapter is complete against the older package. Workshop must not publish or release the dependency.
 
-Workshop currently has no .NET project or compiled adapter in this repository. Its current `index.html` is a static prototype. Therefore, the contract work here is documentation and prototype-level only; it does not claim a compiled .NET 10 integration.
+Workshop now contains the compiled zeroth MicroBundle identity project under [`foundation/zeroth-microbundle/`](../foundation/zeroth-microbundle/), with preserved source-integration and artifact-composition tests. That project proves only the stable identity anchor and its FSM_COS/repository path. Workshop still has no compiled .NET adapter for the editor-facing tool-contribution/`IDiegeticGUI` seam; the current `index.html` and Creator's Floor remain browser prototypes. Do not conflate the existence of the zeroth bundle package with a production editor integration.
 
 ## 3. Workshop integration rule
 
