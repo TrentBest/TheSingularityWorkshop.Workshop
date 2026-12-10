@@ -125,17 +125,16 @@ The manual-shift browser experience submits work through the deterministic FIFO 
 
 This remains a single-employee serial scheduler. It does not yet model multiple employees, parallel work, task reassignment, or route-conflict arbitration.
 
-## Forklift route-planning primitive
+## Forklift route planning and transfer execution
 
-The first forklift slice is implemented in `warehouse-studio-forklift.js` with deterministic tests in `tests/warehouse-studio-forklift.test.mjs`. It is deliberately a planning primitive rather than a claim that the forklift is already playable or connected to the shift simulation.
+The forklift domain now has two bounded layers:
 
-- The vehicle occupies two grid cells in its current heading; a footprint that extends outside the facility is invalid.
-- It advances only in its current heading. A 90-degree turn costs two simulated minutes and requires the full 2×2 swept corner to be clear.
-- Forward movement costs one simulated minute. The planner selects a least-time route with deterministic tie-breaking and returns every state/action, turn count, forward-move count, and travel time.
-- A pallet transfer plan carries one pallet, identifies the forklift and pallet, includes load/unload handling time, and exposes the two-cell footprint, minimum straight aisle width, and turning-clearance rule.
-- Invalid equipment capacity, unavailable forklifts, invalid handling costs, blocked footprints, and impossible routes fail closed. Planning is immutable and does not mutate cargo or a live shift.
+- `warehouse-studio-forklift.js` plans deterministic, footprint-aware routes and immutable one-pallet transfer plans. The vehicle occupies two grid cells in its heading, advances only forward, and needs a clear 2×2 swept corner for a 90-degree turn. Forward movement costs one simulated minute; turns cost two. The planner exposes every state/action, travel time, turn count, and handling allowance.
+- `warehouse-studio-forklift-execution.js` executes an inbound pallet transfer one simulated minute at a time. It reserves a single identified pallet, loads it, follows the planned route, unloads it into receiving, then returns empty to the inbound pickup point. The return trip is explicit: the forklift cannot teleport back to the truck between pallets. The pallet remains on the truck until unloading completes; it becomes receiving cargo only at that commit point.
 
-This is a grid-scale game abstraction, not real-world forklift engineering guidance. The current 2D manual-shift UI still uses the one-worker route planner; the new forklift planner is not yet wired into task dispatch, pallet state transitions, investment/unlock progression, congestion, or the visual floor. Those are explicit follow-on integration steps.
+Execution fails closed before reservation when the forklift cannot fit, turn, or return to the pickup point. It also rejects overlapping employee work or another forklift transfer. The forklift carries one pallet, retains its identity and heading, and records elapsed time for loading, movement, turning, unloading, and empty return. Tests cover atomic cargo commit, deterministic repeated transfers, blocked footprints, concurrency boundaries, and turn-time accounting.
+
+This is a grid-scale game abstraction, not real-world forklift engineering guidance. The execution API is a separately tested domain operation; it is not yet exposed in the browser UI, connected to an earned equipment unlock/economy, or integrated with shared task-queue arbitration, congestion, or the visual floor. The playable browser shift therefore remains the one-worker manual baseline until those integrations are implemented and tested.
 
 ## Current browser prototype boundary
 
