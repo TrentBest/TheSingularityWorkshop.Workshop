@@ -6,7 +6,7 @@
  * until the forklift finishes loading, every route action, and unloading.
  * The grid model is a game abstraction, not real-world vehicle engineering.
  */
-import { planForkliftPalletTransfer } from "./warehouse-studio-forklift.js";
+import { findForkliftRoute, planForkliftPalletTransfer } from "./warehouse-studio-forklift.js";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -56,12 +56,25 @@ export function beginForkliftPalletTransfer(shift, {
     direction: heading
   });
   assert(plan, "No forklift route satisfies the vehicle footprint and turning clearance.");
+  const finalHeading = ["north", "east", "south", "west"][plan.route.at(-1).direction];
+  const returnRoute = findForkliftRoute({
+    start: goal,
+    goal: position,
+    width: shift.facility.width,
+    height: shift.facility.height,
+    blocked: shift.facility.blocked,
+    direction: finalHeading
+  });
+  assert(returnRoute, "The forklift cannot return empty to the inbound pickup point.");
+  const totalMinutes = plan.totalMinutes + returnRoute.minutes;
 
   shift.forklift = forklift;
   shift.pendingForkliftTransfer = {
     forkliftId,
     palletId: pallet.id,
     plan: copy(plan),
+    returnRoute: copy(returnRoute),
+    totalMinutes,
     stage: "loading",
     handlingRemaining: 1,
     routeIndex: 1,
@@ -71,8 +84,9 @@ export function beginForkliftPalletTransfer(shift, {
   return copy({
     forkliftId,
     palletId: pallet.id,
-    totalMinutes: plan.totalMinutes,
+    totalMinutes,
     travelMinutes: plan.travelMinutes,
+    emptyReturnMinutes: returnRoute.minutes,
     turns: plan.turns,
     forwardMoves: plan.forwardMoves,
     route: plan.route
@@ -125,22 +139,46 @@ export function advanceForkliftTransfer(shift) {
     };
   }
 
-  assert(pending.stage === "unloading", "Unknown forklift transfer stage.");
-  pending.handlingRemaining -= 1;
-  if (pending.handlingRemaining > 0) {
-    return { advanced: true, complete: false, stage: "unloading", palletId: pending.palletId };
+  if (pending.stage === "unloading") {
+    pending.handlingRemaining -= 1;
+    if (pending.handlingRemaining > 0) {
+      return { advanced: true, complete: false, stage: "unloading", palletId: pending.palletId };
+    }
+    pallet.state = "receiving";
+    shift.forklift.carrying = null;
+    shift.truck.state = shift.pallets.every(item => item.state !== "on-truck") ? "empty" : "at-dock";
+    if (shift.pallets.every(item => item.state !== "on-truck")) {
+      shift.phase = "sorting";
+      shift.events.push("Truck is empty. Hand sorting can begin.");
+    }
+    shift.events.push("T+" + shift.elapsedMinutes + "m: " + pending.forkliftId + " delivered " + pallet.id + " to receiving.");
+    pending.stage = "return";
+    pending.routeIndex = 1;
+    pending.actionRemaining = 0;
+    if (pending.returnRoute.steps.length === 1) {
+      delete shift.pendingForkliftTransfer;
+      return { advanced: true, complete: true, stage: "complete", palletId: pallet.id };
+    }
+    return { advanced: true, complete: false, stage: "return", palletId: pallet.id };
   }
 
-  pallet.state = "receiving";
-  shift.forklift.carrying = null;
-  shift.truck.state = shift.pallets.every(item => item.state !== "on-truck") ? "empty" : "at-dock";
-  if (shift.pallets.every(item => item.state !== "on-truck")) {
-    shift.phase = "sorting";
-    shift.events.push("Truck is empty. Hand sorting can begin.");
+  if (pending.stage === "return") {
+    const step = pending.returnRoute.steps[pending.routeIndex];
+    assert(step, "Forklift return route ended unexpectedly.");
+    if (pending.actionRemaining === 0) pending.actionRemaining = step.cost;
+    pending.actionRemaining -= 1;
+    if (pending.actionRemaining === 0) {
+      shift.forklift.position = { x: step.x, y: step.y };
+      shift.forklift.direction = ["north", "east", "south", "west"][step.direction];
+      pending.routeIndex += 1;
+      if (pending.routeIndex >= pending.returnRoute.steps.length) {
+        delete shift.pendingForkliftTransfer;
+        return { advanced: true, complete: true, stage: "complete", palletId: pending.palletId, returned: true };
+      }
+    }
+    return { advanced: true, complete: false, stage: "return", action: step.action, position: { ...shift.forklift.position }, palletId: pending.palletId };
   }
-  delete shift.pendingForkliftTransfer;
-  shift.events.push("T+" + shift.elapsedMinutes + "m: " + pending.forkliftId + " delivered " + pallet.id + " to receiving.");
-  return { advanced: true, complete: true, stage: "complete", palletId: pallet.id };
+  throw new Error("Unknown forklift transfer stage.");
 }
 
 export function isForkliftTransferInProgress(shift) {
