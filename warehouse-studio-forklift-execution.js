@@ -102,7 +102,8 @@ export function advanceForkliftTransfer(shift) {
   if (!pending) return { advanced: false, complete: false };
   assert(shift.forklift?.id === pending.forkliftId, "Forklift identity changed during a reserved transfer.");
   const pallet = shift.pallets.find(item => item.id === pending.palletId);
-  assert(pallet?.state === "on-truck", "Reserved pallet is no longer available on the truck.");
+  assert(pallet && (pending.stage === "return" ? pallet.state === "receiving" : pallet.state === "on-truck"),
+    "Reserved pallet is no longer in the expected transfer state.");
 
   shift.elapsedMinutes += 1;
   if (pending.stage === "loading") {
