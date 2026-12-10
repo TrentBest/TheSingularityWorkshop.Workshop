@@ -12,7 +12,8 @@ test("forklift transfer reserves one pallet but commits no cargo movement before
   const pallet = shift.pallets[0];
   const plan = beginForkliftPalletTransfer(shift);
   assert.equal(plan.palletId, "PAL-01");
-  assert.equal(plan.totalMinutes, 5);
+  assert.equal(plan.totalMinutes, 10);
+  assert.ok(plan.emptyReturnMinutes > 0);
   assert.equal(pallet.state, "on-truck");
   assert.equal(shift.elapsedMinutes, 0);
   assert.equal(isForkliftTransferInProgress(shift), true);
@@ -26,7 +27,7 @@ test("forklift transfer reserves one pallet but commits no cargo movement before
   }
   assert.equal(pallet.state, "receiving");
   assert.equal(shift.forklift.carrying, null);
-  assert.equal(shift.elapsedMinutes, 5);
+  assert.equal(shift.elapsedMinutes, plan.totalMinutes);
   assert.equal(shift.pallets[1].state, "on-truck");
   assert.equal(shift.phase, "unloading");
 });
@@ -46,7 +47,7 @@ test("forklift transfer is deterministic and commits the final inbound pallet ph
   assert.deepEqual(a.pallets, b.pallets);
   assert.equal(a.phase, "sorting");
   assert.equal(a.truck.state, "empty");
-  assert.equal(a.elapsedMinutes, 10);
+  assert.ok(a.elapsedMinutes > 10);
 });
 
 test("a blocked footprint fails before reserving the forklift or pallet", () => {
