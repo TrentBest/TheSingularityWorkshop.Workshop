@@ -74,7 +74,7 @@ test("forklift transfer cannot overlap employee work or another transfer", () =>
 
 test("forklift turn actions consume their planned simulated time", () => {
   const shift = createManualShift(0, {
-    width: 8,
+    width: 12,
     height: 8,
     zones: {
       "truck-side": { x: 1, y: 1 },
