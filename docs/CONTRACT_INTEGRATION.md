@@ -130,7 +130,23 @@ For example, a numeric parameter may appear as a 2D slider, a numeric field, or 
 
 The visual metaphor (including ingots, bins, tables, globes, and spatial panels) must not become the source of truth.
 
-## 8. Acceptance criteria for the first real adapter
+## 8. Verified portable composition slice
+
+Workshop now has a source-integration test at
+`foundation/zeroth-microbundle/tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshopPortableCompositionTests.cs`.
+The test exercises the canonical portable path end to end across the real
+`RestPortableMicroBundleCatalog`, `PlatformMicroBundleSlotIndex`,
+`PlatformMicroBundleDomainBindingSet`, and `FsmCos` contracts:
+
+1. Resolve an exact ontology/version/SHA-256 reference through `RestMicroBundleRepository`.
+2. Materialize a portable MicroBundle through the catalog's explicit materializer boundary.
+3. Allocate a platform-local slot independently of the bundle's Domain-owned numeric ID.
+4. Validate the portable dependency projection and explicit binding set.
+5. Compose the resolved bundle through FSM_COS and verify the resulting runtime.
+
+**Evidence boundary:** the test uses a deterministic in-memory REST transport, a test-only portable materializer, and an in-memory slot store. It proves the host contracts and Workshop's integration wiring; it does not prove production network availability, trusted assembly loading, a production slot store, real provider registrations, Creator's Floor artifact retrieval, or a publish/activation path. The older numeric REST catalog test remains as a separate compatibility proof. Neither test transfers dependency closure or arbitration ownership from FSM_COS to Workshop.
+
+## 9. Acceptance criteria for the first real adapter
 
 - [ ] Workshop can inspect a real `MicroBundleDefinition` without loading or executing the bundle.
 - [ ] Stable bundle identity and version are preserved exactly.
@@ -150,8 +166,8 @@ The visual metaphor (including ingots, bins, tables, globes, and spatial panels)
 - [ ] Cross-bundle proposals can be rejected without mutating the affected owner's baseline.
 - [ ] Repeated arbitration is idempotent and terminates or fails with an explicit bounded diagnostic.
 
-## 9. Evidence and implementation boundary
+## 10. Evidence and implementation boundary
 
 This integration study was checked against the `development` branch source and documentation for `TheSingularityWorkshop.MicroBundleDomain.csproj`, `MicroBundleDefinition.cs`, `MicroBundleFieldBuilder.cs`, `MicroBundleDescriptor.cs`, `IMicroBundle.cs`, `IMicroBundleLoadContext.cs`, `IMicroBundleArbitrationContext.cs`, `IMicroBundlePreparable`, `IMicroBundlePreparationContext`, `IMicroBundleProviderResolver`, and `docs/PROVIDER_PREPARATION.md`. The project target and parameter-identity contract are branch-specific and should be rechecked when the dependency evolves. Published package metadata was checked against the TheSingularityWorkshop NuGet profile on 2026-11-19.
 
-It is a Workshop integration plan, not a claim that a live adapter, runtime tool registry, dynamic dependency loader, proposal negotiation engine, astronomy engine, FSM Forge, permission service, or publication service already exists.
+The portable composition slice above is a verified integration test, not a production authoring adapter. This remains a Workshop integration plan, not a claim that a live editor adapter, runtime tool registry, dynamic dependency loader, proposal negotiation engine, astronomy engine, FSM Forge, permission service, or publication service already exists.
