@@ -23,7 +23,8 @@ test("forklift transfer reserves one pallet but commits no cargo movement before
   assert.equal(shift.forklift.carrying, "PAL-01");
   while (isForkliftTransferInProgress(shift)) {
     const result = advanceForkliftTransfer(shift);
-    if (!result.complete) assert.equal(pallet.state, "on-truck");
+    if (result.stage === "return") assert.equal(pallet.state, "receiving");
+    else if (!result.complete) assert.equal(pallet.state, "on-truck");
   }
   assert.equal(pallet.state, "receiving");
   assert.equal(shift.forklift.carrying, null);
@@ -85,5 +86,5 @@ test("forklift turn actions consume their planned simulated time", () => {
   const before = shift.elapsedMinutes;
   while (isForkliftTransferInProgress(shift)) advanceForkliftTransfer(shift);
   assert.equal(shift.elapsedMinutes - before, plan.totalMinutes);
-  assert.deepEqual(shift.forklift.position, { x: 4, y: 4 });
+  assert.deepEqual(shift.forklift.position, { x: 1, y: 1 });
 });
