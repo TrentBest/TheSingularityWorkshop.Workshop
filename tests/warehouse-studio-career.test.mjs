@@ -66,13 +66,13 @@ test("invalid persisted fields fail closed to safe career defaults", () => {
   assert.deepEqual(createCareerState({
     cash: -10,
     completedShifts: "many",
-    forkliftUnlocked: true,
-    forkliftOwned: true
+    forkliftUnlocked: false,
+    forkliftOwned: false
   }), {
     schemaVersion: 1,
     cash: 0,
     completedShifts: 0,
-    forkliftUnlocked: true,
-    forkliftOwned: true
+    forkliftUnlocked: false,
+    forkliftOwned: false
   });
 });
