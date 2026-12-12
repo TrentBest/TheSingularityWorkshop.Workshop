@@ -201,7 +201,7 @@ public sealed class TheSingularityWorkshopPortableClosureCompositionTests
                     bundleId = storageId,
                     version,
                     contentHash = hash,
-                    contentBase64 = Convert.ToBase64String(identity.Value.Bytes)
+                    contentBase64 = Convert.ToBase64String(identity)
                 })));
             }
 
@@ -221,11 +221,11 @@ public sealed class TheSingularityWorkshopPortableClosureCompositionTests
             };
         }
 
-        private static (byte[] Bytes)? ResolveStorage(ulong storageId, string version, string hash) =>
+        private static byte[]? ResolveStorage(ulong storageId, string version, string hash) =>
             storageId == 700UL && version == "1.0.0" && hash == RootHash
-                ? (RootBytes)
+                ? RootBytes
                 : storageId == 701UL && version == "1.0.0" && hash == DependencyHash
-                    ? (DependencyBytes)
+                    ? DependencyBytes
                     : null;
 
         private static Dictionary<string, string> ParseQuery(string query) =>
