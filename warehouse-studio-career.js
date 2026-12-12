@@ -35,10 +35,12 @@ export function awardCompletedShift(career, shift) {
   if (!isWholeAmount(shift.cash)) {
     throw new Error("Completed shift earnings must be a non-negative whole amount.");
   }
+  const totalCash = current.cash + shift.cash;
+  if (!isWholeAmount(totalCash)) throw new Error("Career cash total exceeds the supported whole-amount range.");
   return {
     career: createCareerState({
       ...current,
-      cash: current.cash + shift.cash,
+      cash: totalCash,
       completedShifts: current.completedShifts + 1,
       forkliftUnlocked: true
     }),
