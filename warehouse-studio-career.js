@@ -13,7 +13,7 @@ function isWholeAmount(value) {
 export function createCareerState(saved = {}) {
   const value = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   const completedShifts = isWholeAmount(value.completedShifts) ? value.completedShifts : 0;
-  const forkliftUnlocked = value.forkliftUnlocked === true || completedShifts > 0;
+  const forkliftUnlocked = completedShifts > 0;
   return {
     schemaVersion: 1,
     cash: isWholeAmount(value.cash) ? value.cash : 0,
