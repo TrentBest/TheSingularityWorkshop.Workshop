@@ -76,3 +76,11 @@ test("invalid persisted fields fail closed to safe career defaults", () => {
     forkliftOwned: false
   });
 });
+
+test("career cash overflow fails closed instead of resetting the balance", () => {
+  const career = createCareerState({ cash: Number.MAX_SAFE_INTEGER, completedShifts: 1 });
+  assert.throws(
+    () => awardCompletedShift(career, { phase: "complete", cash: 1 }),
+    /exceeds the supported whole-amount range/
+  );
+});
