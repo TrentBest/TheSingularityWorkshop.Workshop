@@ -31,7 +31,7 @@
 .manual-trace{max-height:110px;overflow:auto;border-top:1px solid #ffffff16;padding:8px 15px;color:var(--muted);font-size:10px}
 .manual-trace p{margin:3px 0}
 .manual-queue{display:grid;gap:4px;padding:0 15px 10px}.manual-queue-item{font-size:10px;padding:6px 8px;border:1px solid #425a70;border-radius:6px;background:#172a3b;color:var(--muted)}.manual-queue-item b{color:var(--ink)}.manual-queue-item.active{border-color:var(--gold);color:#ffe4a5}
-.manual-route{padding:0 15px 14px}.manual-route-title{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}.manual-route-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:520px}.route-cell{aspect-ratio:1;border:1px solid #30475d;border-radius:3px;background:#142536;display:grid;place-items:center;font-size:10px;color:#9db1c4;min-width:0}.route-cell.zone{border-color:#71d5e8;color:#71d5e8;background:#71d5e811}.route-cell.route{border-color:#b8a2ef;color:#d8c9ff;background:#b8a2ef22}.route-cell.blocked{border-color:#ef8b82;color:#ffc0b6;background:#ef8b8222}.route-cell.worker{border-color:#f0c66e;color:#ffe4a5;background:#f0c66e33;font-weight:800}.route-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:9px;color:var(--muted)}
+.manual-route{padding:0 15px 14px}.manual-route-title{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}.manual-route-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:520px}.route-cell{aspect-ratio:1;border:1px solid #30475d;border-radius:3px;background:#142536;display:grid;place-items:center;font-size:10px;color:#9db1c4;min-width:0}.route-cell.zone{border-color:#71d5e8;color:#71d5e8;background:#71d5e811}.route-cell.route{border-color:#b8a2ef;color:#d8c9ff;background:#b8a2ef22}.route-cell.blocked{border-color:#ef8b82;color:#ffc0b6;background:#ef8b8222}.route-cell.worker{border-color:#f0c66e;color:#ffe4a5;background:#f0c66e33;font-weight:800}.route-cell.forklift{border:2px solid #71d5e8;color:#07131c;background:#71d5e8;font-weight:900;box-shadow:0 0 8px #71d5e866}.manual-forklift-status{margin:0 15px 12px;padding:9px 11px;border:1px solid #397b8c;border-radius:8px;background:#71d5e80d;color:#b8eaf2;font-size:10px;letter-spacing:.04em}.route-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:9px;color:var(--muted)}
 @media(max-width:760px){.manual-floor{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.manual-floor{grid-template-columns:1fr}}
 
@@ -46,8 +46,8 @@
 </section>
 
 <section class="manual-shift" id="manualShift">
-  <header><h3>Career start · manual inbound shift</h3><span class="tag good">NO AUTOMATION INSTALLED</span></header>
-  <div class="manual-intro">A fresh operation begins with one employee, one truck, and two pallets. Unload each pallet by hand, sort each package, correct mistakes, and carry completed packages to outbound staging. This is the labor-first game loop; the legacy recipe sandbox below remains a separate operations prototype.</div>
+  <header><h3>Career start · manual inbound shift</h3><span class="tag good">MANUAL + FORKLIFT TRANSFER PROTOTYPE</span></header>
+  <div class="manual-intro">A fresh operation begins with one employee, one truck, and two pallets. Move each pallet by hand or dispatch the two-cell forklift for a time-stepped load, travel, unload, and empty-return cycle. Then sort each package, correct mistakes, and carry completed packages to outbound staging. Forklift deployment is available in this prototype but is not yet gated by earned purchase/unlock progression. The legacy recipe sandbox below remains a separate operations prototype.</div>
   <div class="manual-stats" aria-live="polite">
     <span class="manual-stat">Shift <b id="manualPhase">UNLOADING</b></span>
     <span class="manual-stat">Elapsed <b id="manualTime">0 min</b></span>
@@ -62,8 +62,9 @@
     <section class="manual-zone" id="manualSortZone"><h4>03 · Hand sorting</h4><div id="manualSorting"></div></section>
     <section class="manual-zone" id="manualOutboundZone"><h4>04 · Outbound staging</h4><div id="manualOutbound"></div></section>
   </div>
-  <div class="manual-route"><div class="manual-route-title">Live route grid · equipment footprints and walls block travel cells</div><div id="manualRouteGrid" class="manual-route-grid" aria-label="Twelve by five walkable grid with equipment obstacles and the worker route"></div><div class="route-legend"><span>♟ Employee</span><span>♟📦 Employee carrying cargo</span><span>· Planned route</span><span>▦ Equipment / wall</span><span>Zone letters = work areas</span></div></div>
-  <div class="manual-actions"><button class="primary" id="manualReset">↺ Restart same deterministic shift</button><span class="small muted" id="manualWorkerStatus">One employee · no forklift · no sorter</span></div>
+  <div class="manual-route"><div class="manual-route-title">Live route grid · employee path, two-cell forklift footprint, swept turns, equipment and walls</div><div id="manualRouteGrid" class="manual-route-grid" aria-label="Twelve by five facility grid showing employee and forklift footprints, routes, zones and obstacles"></div><div class="route-legend"><span>♟ Employee</span><span>♟📦 Employee carrying cargo</span><span>▣ Forklift · two occupied cells</span><span>▣📦 Forklift carrying pallet</span><span>· Planned route</span><span>▦ Equipment / wall</span></div></div>
+  <div class="manual-actions"><button class="primary" id="manualReset">↺ Restart same deterministic shift</button><span class="small muted" id="manualWorkerStatus">Employee WORKER-01 · ready</span></div>
+  <div class="manual-forklift-status" id="manualForkliftStatus" role="status" aria-live="polite">FORKLIFT-01 · parked at inbound staging · ready for one-pallet transfer</div>
   <div class="manual-route-title" style="padding:0 15px">Employee task queue · FIFO dispatch · single-worker ownership</div>
   <div class="manual-queue" id="manualQueue" aria-live="polite"></div>
   <div class="manual-trace" id="manualTrace" aria-live="polite"></div>
