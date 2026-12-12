@@ -143,7 +143,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Build and exercise the real Warehouse Studio domain adapter
+      - name: Build and exercise the standalone Warehouse Studio DataWarehouse adapter proof
         shell: bash
         run: |
           set -euo pipefail
