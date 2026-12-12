@@ -80,3 +80,35 @@ test("earned career cash exposes the forklift purchase and enables dispatch", as
   await expect(purchase).toBeHidden();
   await expect(page.locator("#manualTruck [data-forklift]")).toHaveCount(1);
 });
+
+test("completing the manual shift earns cash, unlocks, and funds the forklift purchase", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/warehouse-studio.html");
+
+  const truck = page.locator("#manualTruck");
+  await expect(page.locator("#manualForkliftStatus")).toContainText("FORKLIFT LOCKED");
+  await truck.locator("[data-unload]").first().click();
+  await truck.locator("[data-unload]").first().click();
+  await page.clock.runFor(60000);
+  await expect(page.locator("#manualPhase")).toHaveText("SORTING");
+  await expect(page.locator("#manualReceiving [data-sort]")).toHaveCount(6);
+
+  const packageIds = await page.locator("#manualReceiving [data-sort]").evaluateAll(buttons => buttons.map(button => button.dataset.sort));
+  for (const id of packageIds) await page.locator('#manualReceiving [data-sort="' + id + '"]').click();
+  await page.clock.runFor(120000);
+  await expect(page.locator("#manualReceiving [data-stage]")).toHaveCount(6);
+
+  const stagedIds = await page.locator("#manualReceiving [data-stage]").evaluateAll(buttons => buttons.map(button => button.dataset.stage));
+  for (const id of stagedIds) await page.locator('#manualReceiving [data-stage="' + id + '"]').click();
+  await page.clock.runFor(120000);
+
+  await expect(page.locator("#manualPhase")).toHaveText("COMPLETE");
+  await expect(page.locator("#manualCareerStatus")).toContainText("CAREER · $30");
+  await expect(page.locator("#manualCareerStatus")).toContainText("1 completed shifts");
+  const purchase = page.locator("#manualPurchaseForklift");
+  await expect(purchase).toBeVisible();
+  await purchase.click();
+  await expect(page.locator("#manualCareerStatus")).toContainText("CAREER · $10");
+  await expect(page.locator("#manualCareerStatus")).toContainText("forklift OWNED");
+  await expect(page.locator("#manualTruck [data-forklift]")).toHaveCount(0);
+});
