@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test("forklift transfers both inbound pallets with a visible footprint and empty return", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
+    schemaVersion: 1, cash: 10, completedShifts: 1, forkliftUnlocked: true, forkliftOwned: true
+  })));
   await page.goto("/warehouse-studio.html");
   const status = page.locator("#manualForkliftStatus");
   const truck = page.locator("#manualTruck");
@@ -30,6 +33,9 @@ test("forklift transfers both inbound pallets with a visible footprint and empty
 });
 
 test("employee FIFO work waits until the forklift has returned empty", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
+    schemaVersion: 1, cash: 10, completedShifts: 1, forkliftUnlocked: true, forkliftOwned: true
+  })));
   await page.goto("/warehouse-studio.html");
   const truck = page.locator("#manualTruck");
   const status = page.locator("#manualForkliftStatus");
@@ -44,4 +50,12 @@ test("employee FIFO work waits until the forklift has returned empty", async ({ 
   await expect(status).toContainText("returned empty");
   await expect(page.locator("#manualWorkerStatus")).toContainText("receiving");
   await expect(page.locator("#manualTime")).not.toHaveText("0 min");
+});
+
+test("forklift remains locked until career progression is earned and purchased", async ({ page }) => {
+  await page.goto("/warehouse-studio.html");
+  await expect(page.locator("#manualForkliftStatus")).toContainText("FORKLIFT LOCKED");
+  await expect(page.locator("#manualPurchaseForklift")).toBeHidden();
+  await expect(page.locator("#manualTruck [data-forklift]")).toHaveCount(0);
+  await expect(page.locator("#manualCareerStatus")).toContainText("0 completed shifts");
 });
