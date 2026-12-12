@@ -50,6 +50,8 @@ jobs:
           node --check warehouse-studio-manual-shift.js
           node --check warehouse-studio-manual-shift-tasks.js
           node --check warehouse-studio-pathfinding.js
+          node --check warehouse-studio-forklift.js
+          node --check warehouse-studio-forklift-execution.js
           node --check warehouse-studio-manual-shift-ui.js
           node --check warehouse-studio-timer.js
           node --input-type=module <<'NODE'
