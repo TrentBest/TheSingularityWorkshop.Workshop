@@ -141,10 +141,10 @@ The test exercises the canonical portable path end to end across the real
 1. Resolve an exact ontology/version/SHA-256 reference through `RestMicroBundleRepository`.
 2. Materialize a portable MicroBundle through the catalog's explicit materializer boundary.
 3. Allocate a platform-local slot independently of the bundle's Domain-owned numeric ID.
-4. Validate the portable dependency projection and explicit binding set.
+4. Validate the portable dependency projection and explicit binding set for this root-only, zero-dependency fixture (the test does not exercise a non-empty dependency closure).
 5. Compose the resolved bundle through FSM_COS and verify the resulting runtime.
 
-**Evidence boundary:** the test uses a deterministic in-memory REST transport, a test-only portable materializer, and an in-memory slot store. It proves the host contracts and Workshop's integration wiring; it does not prove production network availability, trusted assembly loading, a production slot store, real provider registrations, Creator's Floor artifact retrieval, or a publish/activation path. The older numeric REST catalog test remains as a separate compatibility proof. Neither test transfers dependency closure or arbitration ownership from FSM_COS to Workshop.
+**Evidence boundary:** the test uses a deterministic in-memory REST transport, a test-only portable materializer, and an in-memory slot store. It proves the host contracts and Workshop's integration wiring for a single root bundle with an empty dependency list; it does not prove non-empty dependency-closure traversal or production network availability, trusted assembly loading, a production slot store, real provider registrations, Creator's Floor artifact retrieval, or a publish/activation path. The older numeric REST catalog test remains as a separate compatibility proof. Neither test transfers dependency closure or arbitration ownership from FSM_COS to Workshop.
 
 ## 9. Acceptance criteria for the first real adapter
 
