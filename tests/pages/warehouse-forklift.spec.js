@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 
 test("forklift transfers both inbound pallets with a visible footprint and empty return", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
+  await page.addInitScript(() => {
+    if (location.origin !== "null") localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
     schemaVersion: 1, cash: 10, completedShifts: 1, forkliftUnlocked: true, forkliftOwned: true
-  })));
+    }));
+  });
   await page.goto("/warehouse-studio.html");
   const status = page.locator("#manualForkliftStatus");
   const truck = page.locator("#manualTruck");
@@ -33,9 +35,11 @@ test("forklift transfers both inbound pallets with a visible footprint and empty
 });
 
 test("employee FIFO work waits until the forklift has returned empty", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
+  await page.addInitScript(() => {
+    if (location.origin !== "null") localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
     schemaVersion: 1, cash: 10, completedShifts: 1, forkliftUnlocked: true, forkliftOwned: true
-  })));
+    }));
+  });
   await page.goto("/warehouse-studio.html");
   const truck = page.locator("#manualTruck");
   const status = page.locator("#manualForkliftStatus");
@@ -58,4 +62,21 @@ test("forklift remains locked until career progression is earned and purchased",
   await expect(page.locator("#manualPurchaseForklift")).toBeHidden();
   await expect(page.locator("#manualTruck [data-forklift]")).toHaveCount(0);
   await expect(page.locator("#manualCareerStatus")).toContainText("0 completed shifts");
+});
+
+test("earned career cash exposes the forklift purchase and enables dispatch", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (location.origin !== "null") localStorage.setItem("warehouse-studio.career.v1", JSON.stringify({
+      schemaVersion: 1, cash: 30, completedShifts: 1, forkliftUnlocked: true, forkliftOwned: false
+    }));
+  });
+  await page.goto("/warehouse-studio.html");
+  const purchase = page.locator("#manualPurchaseForklift");
+  await expect(purchase).toBeVisible();
+  await expect(purchase).toBeEnabled();
+  await purchase.click();
+  await expect(page.locator("#manualCareerStatus")).toContainText("CAREER · $10");
+  await expect(page.locator("#manualCareerStatus")).toContainText("forklift OWNED");
+  await expect(purchase).toBeHidden();
+  await expect(page.locator("#manualTruck [data-forklift]")).toHaveCount(1);
 });
