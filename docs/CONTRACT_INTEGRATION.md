@@ -130,21 +130,28 @@ For example, a numeric parameter may appear as a 2D slider, a numeric field, or 
 
 The visual metaphor (including ingots, bins, tables, globes, and spatial panels) must not become the source of truth.
 
-## 8. Verified portable composition slice
+## 8. Verified portable dependency-closure composition slice
 
-Workshop now has a source-integration test at
-`foundation/zeroth-microbundle/tests/TheSingularityWorkshop.Workshop.Tests/TheSingularityWorkshopPortableCompositionTests.cs`.
-The test exercises the canonical portable path end to end across the real
+Workshop now has two complementary source-integration fixtures:
+
+- The root-only compatibility fixture at
+  `TheSingularityWorkshopPortableCompositionTests.cs` exercises a single bundle with an empty dependency list.
+- The non-empty closure fixture at
+  `TheSingularityWorkshopPortableClosureCompositionTests.cs` exercises a root bundle plus one explicitly declared, digest-pinned dependency.
+
+The second fixture verifies this path across the real
 `RestPortableMicroBundleCatalog`, `PlatformMicroBundleSlotIndex`,
 `PlatformMicroBundleDomainBindingSet`, and `FsmCos` contracts:
 
-1. Resolve an exact ontology/version/SHA-256 reference through `RestMicroBundleRepository`.
-2. Materialize a portable MicroBundle through the catalog's explicit materializer boundary.
-3. Allocate a platform-local slot independently of the bundle's Domain-owned numeric ID.
-4. Validate the portable dependency projection and explicit binding set for this root-only, zero-dependency fixture (the test does not exercise a non-empty dependency closure).
-5. Compose the resolved bundle through FSM_COS and verify the resulting runtime.
+1. Resolve the root and declared dependency through deterministic REST identity and artifact responses.
+2. Verify each artifact against its SHA-256 digest and materialize it through the explicit test materializer boundary.
+3. Preload the root's declared dependency closure and obtain two portable bindings.
+4. Allocate platform-local slots independently of Domain-owned numeric identities, and persist two assignments through the test store.
+5. Pass a manifest naming only the root to FSM_COS; verify FSM_COS composes both the root and its dependency into the runtime assembly.
 
-**Evidence boundary:** the test uses a deterministic in-memory REST transport, a test-only portable materializer, and an in-memory slot store. It proves the host contracts and Workshop's integration wiring for a single root bundle with an empty dependency list; it does not prove non-empty dependency-closure traversal or production network availability, trusted assembly loading, a production slot store, real provider registrations, Creator's Floor artifact retrieval, or a publish/activation path. The older numeric REST catalog test remains as a separate compatibility proof. Neither test transfers dependency closure or arbitration ownership from FSM_COS to Workshop.
+**Exact-head evidence:** [Foundation validation #23](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/actions/runs/49016082509) passed on development revision [`974c1fd`](https://github.com/TrentBest/TheSingularityWorkshop.Workshop/commit/974c1fdc23c8052416f20555f8458b4d3ba618d3). The .NET 10 source-integration/artifact-composition job and the published-package consumer/package-identity job both passed. No package was published.
+
+**Evidence boundary:** this proves one non-empty, single-edge declared dependency closure using deterministic in-memory REST transport, a test-only materializer, and an in-memory slot store. It does not prove arbitrary-depth or cyclic graph behavior, production network availability, trusted assembly loading, a production slot store, live provider registrations, Creator's Floor artifact retrieval, a complete authoring-to-preview-to-activation journey, or a publish/activation path. The earlier root-only fixture remains useful compatibility coverage but is not evidence of non-empty closure traversal. Neither test transfers dependency closure or arbitration ownership from FSM_COS to Workshop.
 
 ## 9. Acceptance criteria for the first real adapter
 
